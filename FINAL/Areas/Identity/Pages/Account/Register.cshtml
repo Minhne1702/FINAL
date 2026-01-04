@@ -1,0 +1,211 @@
+﻿@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Đăng Ký - Event Master";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html class="dark" lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>@ViewData["Title"]</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#660fbd",
+                        "background-light": "#f7f6f8",
+                        "background-dark": "#191022",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .animate-fade-in-up {
+            animation: fadeInUp 0.8s ease-out;
+        }
+        @@keyframes fadeInUp {
+            from
+
+        {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-[#111418] dark:text-white overflow-x-hidden">
+    <div class="relative flex flex-col min-h-screen w-full">
+
+        <header class="sticky top-0 z-50 w-full backdrop-blur-md bg-background-dark/80 border-b border-[#362348]">
+            <div class="px-4 md:px-10 py-3 flex items-center justify-between max-w-[1440px] mx-auto w-full">
+                <a href="/" class="flex items-center gap-4 text-white cursor-pointer">
+                    <div class="size-8 flex items-center justify-center bg-primary/20 rounded-full text-primary">
+                        <span class="material-symbols-outlined text-2xl">celebration</span>
+                    </div>
+                    <h2 class="text-white text-xl font-bold leading-tight tracking-[-0.015em]">Event Master</h2>
+                </a>
+
+                <div class="hidden lg:flex items-center gap-9">
+                    <a class="text-white/70 hover:text-white hover:text-primary transition-colors text-sm font-medium leading-normal" href="/">Trang chủ</a>
+                    <a class="text-white/70 hover:text-white hover:text-primary transition-colors text-sm font-medium leading-normal" href="/Home/Service">Dịch vụ</a>
+                    <a class="text-white/70 hover:text-white hover:text-primary transition-colors text-sm font-medium leading-normal" href="/Home/Gallery">Thư viện</a>
+                    <a class="text-white/70 hover:text-white hover:text-primary transition-colors text-sm font-medium leading-normal" href="/Home/Contact">Liên hệ</a>
+                </div>
+
+                <div class="flex gap-3">
+                    <a href="/Identity/Account/Login" class="flex min-w-[84px] items-center justify-center rounded-full h-10 px-6 bg-white/10 text-white text-sm font-bold transition-all">
+                        Đăng nhập
+                    </a>
+                    <a href="/Identity/Account/Register" class="flex min-w-[84px] items-center justify-center rounded-full h-10 px-6 bg-primary hover:bg-primary/90 text-white text-sm font-bold shadow-[0_0_20px_rgba(102,15,189,0.3)] transition-all">
+                        Đăng ký
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 flex flex-col w-full relative">
+            <div class="absolute inset-0 z-0 w-full h-full bg-cover bg-center" style='background-image: url("https://images.unsplash.com/photo-1519750157634-b6d493a0f77c?q=80&w=2070&auto=format&fit=crop");'>
+                <div class="absolute inset-0 bg-background-dark/90 backdrop-blur-sm"></div>
+            </div>
+
+            <div class="relative z-10 w-full flex-1 flex items-center justify-center px-4 py-16">
+                <div class="w-full max-w-md bg-[#241830] border border-[#362348] rounded-2xl p-8 md:p-10 shadow-2xl animate-fade-in-up">
+
+                    <div class="text-center mb-8">
+                        <div class="inline-flex items-center justify-center size-12 bg-primary/20 rounded-full text-primary mb-4">
+                            <span class="material-symbols-outlined text-2xl">person_add</span>
+                        </div>
+                        <h1 class="text-white text-3xl font-bold mb-2">Đăng Ký Tài Khoản</h1>
+                        <p class="text-white/60 text-sm">Điền thông tin để tham gia cộng đồng Event Master</p>
+                    </div>
+
+                    <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="flex flex-col gap-5">
+                        <div asp-validation-summary="ModelOnly" class="text-red-500 text-sm font-bold text-center" role="alert"></div>
+
+                        <div class="flex flex-col gap-2">
+                            <label asp-for="Input.Email" class="text-white font-medium text-sm ml-1">Email</label>
+                            <div class="relative group">
+                                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-white/30 group-focus-within:text-primary transition-colors material-symbols-outlined">mail</span>
+                                <input asp-for="Input.Email" class="w-full bg-background-dark/50 border border-white/10 rounded-xl pl-12 pr-4 py-3.5 text-white placeholder-white/20 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" placeholder="name@example.com" autocomplete="username" aria-required="true" />
+                            </div>
+                            <span asp-validation-for="Input.Email" class="text-red-500 text-xs ml-1"></span>
+                        </div>
+
+                        <div class="flex flex-col gap-2">
+                            <label asp-for="Input.Password" class="text-white font-medium text-sm ml-1">Mật khẩu</label>
+                            <div class="relative group">
+                                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-white/30 group-focus-within:text-primary transition-colors material-symbols-outlined">lock</span>
+                                <input asp-for="Input.Password" class="w-full bg-background-dark/50 border border-white/10 rounded-xl pl-12 pr-12 py-3.5 text-white placeholder-white/20 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" placeholder="Nhập mật khẩu" type="password" autocomplete="new-password" aria-required="true" />
+                                <button class="absolute right-4 top-1/2 -translate-y-1/2 text-white/30 hover:text-white transition-colors" type="button" onclick="togglePassword('Input_Password', this)">
+                                    <span class="material-symbols-outlined text-lg">visibility_off</span>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Input.Password" class="text-red-500 text-xs ml-1"></span>
+                        </div>
+
+                        <div class="flex flex-col gap-2">
+                            <label asp-for="Input.ConfirmPassword" class="text-white font-medium text-sm ml-1">Xác nhận mật khẩu</label>
+                            <div class="relative group">
+                                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-white/30 group-focus-within:text-primary transition-colors material-symbols-outlined">lock_reset</span>
+                                <input asp-for="Input.ConfirmPassword" class="w-full bg-background-dark/50 border border-white/10 rounded-xl pl-12 pr-12 py-3.5 text-white placeholder-white/20 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" placeholder="Nhập lại mật khẩu" type="password" autocomplete="new-password" aria-required="true" />
+                                <button class="absolute right-4 top-1/2 -translate-y-1/2 text-white/30 hover:text-white transition-colors" type="button" onclick="togglePassword('Input_ConfirmPassword', this)">
+                                    <span class="material-symbols-outlined text-lg">visibility_off</span>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Input.ConfirmPassword" class="text-red-500 text-xs ml-1"></span>
+                        </div>
+
+                        <div class="flex items-center gap-3 my-2">
+                            <input class="rounded border-white/20 bg-background-dark/50 text-primary focus:ring-primary/50 cursor-pointer w-5 h-5" id="terms" type="checkbox" required />
+                            <label class="text-white/60 text-sm cursor-pointer select-none" for="terms">
+                                Tôi đồng ý với <a class="text-primary hover:text-white transition-colors underline" href="#">Điều khoản dịch vụ</a>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="w-full bg-gradient-to-r from-primary to-[#8e44ef] hover:from-primary/90 hover:to-[#8e44ef]/90 text-white font-bold h-12 rounded-xl shadow-lg shadow-primary/25 transition-all transform active:scale-[0.98] flex items-center justify-center gap-2">
+                            <span>Đăng Ký Ngay</span>
+                            <span class="material-symbols-outlined text-lg">arrow_forward</span>
+                        </button>
+                    </form>
+
+                    <div class="mt-8 pt-6 border-t border-white/10 text-center">
+                        <p class="text-white/60 text-sm">
+                            Bạn đã có tài khoản?
+                            <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" class="text-white font-bold hover:text-primary transition-colors ml-1">Đăng nhập</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="w-full bg-[#130c19] border-t border-[#362348] pt-16 pb-8 relative z-10">
+            <div class="px-4 md:px-10 max-w-[1440px] mx-auto w-full">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+                    <div class="flex flex-col gap-4">
+                        <div class="flex items-center gap-3 text-white">
+                            <div class="size-6 flex items-center justify-center bg-primary/20 rounded-full text-primary">
+                                <span class="material-symbols-outlined text-lg">celebration</span>
+                            </div>
+                            <h2 class="text-white text-lg font-bold">Event Master</h2>
+                        </div>
+                        <p class="text-white/50 text-sm leading-relaxed">
+                            Nền tảng đặt lịch sự kiện hàng đầu Việt Nam.
+                        </p>
+                    </div>
+                </div>
+                <div class="border-t border-white/5 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+                    <p class="text-white/30 text-xs">© 2023 Event Master. All rights reserved.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        function togglePassword(inputId, btn) {
+            var input = document.getElementById(inputId);
+            var icon = btn.querySelector('span');
+            if (input.type === "password") {
+                input.type = "text";
+                icon.innerText = "visibility";
+            } else {
+                input.type = "password";
+                icon.innerText = "visibility_off";
+            }
+        }
+    </script>
+
+    @section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+    }
+</body>
+</html>

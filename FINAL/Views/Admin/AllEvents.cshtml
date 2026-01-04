@@ -1,0 +1,332 @@
+﻿@model IEnumerable<FINAL.Models.Event>
+
+@{
+    ViewData["Title"] = "Quản lý Tất cả Sự kiện - Admin Event Master";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html class="dark" lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>@ViewData["Title"]</title>
+
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#660fbd", "primary-hover": "#540b9c", "secondary-accent": "#d946ef",
+                        "background-light": "#f7f6f8", "background-dark": "#130b1b",
+                        "surface-dark": "#1e1629", "surface-highlight": "#2d213f", "text-secondary": "#ad92c9",
+                    },
+                    fontFamily: { "display": ["Manrope", "sans-serif"], "body": ["Noto Sans", "sans-serif"] },
+                },
+            },
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #362348;
+            border-radius: 4px;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: #660fbd;
+            }
+
+        .glass-panel {
+            background: rgba(45, 33, 63, 0.4);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        details > summary {
+            list-style: none;
+        }
+
+            details > summary::-webkit-details-marker {
+                display: none;
+            }
+
+        /* Animation cho Modal */
+        @@keyframes modalPop {
+            0%
+
+        {
+            transform: scale(0.9);
+            opacity: 0;
+        }
+
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        }
+
+        .modal-content {
+            animation: modalPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white font-display overflow-hidden h-screen flex flex-col">
+
+    <header class="h-20 flex items-center justify-between px-6 lg:px-20 border-b border-[#362348]/30 bg-background-dark/80 backdrop-blur-md z-10 shrink-0">
+        <div class="flex items-center gap-4">
+            <a href="/Admin/Index" class="p-2 rounded-full hover:bg-white/10 text-white transition-colors" title="Về Dashboard">
+                <span class="material-symbols-outlined">arrow_back</span>
+            </a>
+            <div class="flex items-center gap-3">
+                <div class="size-8 text-primary flex-shrink-0">
+                    <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M47.2426 24L24 47.2426L0.757355 24L24 0.757355L47.2426 24ZM12.2426 21H35.7574L24 9.24264L12.2426 21Z" fill="currentColor" fill-rule="evenodd"></path></svg>
+                </div>
+                <h2 class="text-xl font-bold text-white tracking-tight">Event Master <span class="text-red-500 font-normal">Admin</span></h2>
+            </div>
+        </div>
+        <div class="flex items-center gap-3 pl-4 border-l border-white/10">
+            <div class="text-right hidden md:block">
+                <div class="text-sm font-bold text-white">@User.Identity.Name</div>
+                <div class="text-xs text-red-400">Administrator</div>
+            </div>
+            <div class="bg-center bg-no-repeat bg-cover rounded-full size-10 shrink-0 border border-white/20" style='background-image: url("https://ui-avatars.com/api/?name=@User.Identity.Name&background=ef4444&color=fff");'></div>
+        </div>
+    </header>
+
+    <main class="flex-1 flex flex-col overflow-hidden relative bg-background-dark w-full">
+        <div class="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] bg-red-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute bottom-[-10%] left-[-10%] w-[500px] h-[500px] bg-primary/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <div class="flex-1 overflow-y-auto p-6 lg:p-10 z-10 scroll-smooth">
+            <div class="max-w-7xl mx-auto w-full">
+
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+                    <div>
+                        <h1 class="text-3xl font-extrabold text-white tracking-tight mb-2">Tất cả <span class="text-secondary-accent">Sự kiện</span></h1>
+                        <p class="text-text-secondary text-sm">Kiểm duyệt và quản lý toàn bộ sự kiện trên hệ thống.</p>
+                    </div>
+
+                    <div class="relative group w-full md:w-72">
+                        <span class="material-symbols-outlined absolute left-4 top-3 text-text-secondary group-focus-within:text-primary transition-colors">search</span>
+                        <input id="searchInput" onkeyup="searchTable()" class="w-full bg-surface-highlight/50 border border-white/5 focus:border-primary/50 rounded-2xl py-3 pl-12 pr-4 text-white focus:ring-0 placeholder-text-secondary/60 transition-all shadow-lg" placeholder="Tìm tên sự kiện..." type="text" />
+                    </div>
+                </div>
+
+                <div class="glass-panel rounded-3xl overflow-hidden border border-white/10 shadow-2xl">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left" id="eventTable">
+                            <thead class="bg-white/5 text-text-secondary text-xs uppercase font-bold tracking-wider">
+                                <tr>
+                                    <th class="px-6 py-4 w-[45%]">Thông tin sự kiện</th>
+                                    <th class="px-6 py-4 w-[25%]">Người tổ chức</th>
+                                    <th class="px-6 py-4 w-[15%] text-center">Chi phí & Vé</th>
+                                    <th class="px-6 py-4 w-[15%] text-right">Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/5 text-sm text-gray-300">
+                                @foreach (var item in Model)
+                                {
+                                    bool isFinished = DateTime.Now > item.EndDate;
+                                    <tr class="hover:bg-white/5 transition-colors group">
+
+                                        <td class="px-6 py-4">
+                                            <details class="group/details">
+                                                <summary class="flex items-start gap-4 cursor-pointer">
+                                                    <div class="relative w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 border border-white/10">
+                                                        @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                                        {
+                                                            <img src="/images/events/@item.ImageUrl" class="w-full h-full object-cover" alt="@item.Title">
+                                                        }
+                                                        else
+                                                        {
+                                                            <div class="w-full h-full bg-surface-highlight flex items-center justify-center text-text-secondary">
+                                                                <span class="material-symbols-outlined">image</span>
+                                                            </div>
+                                                        }
+                                                        <div class="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover/details:opacity-100 transition-opacity">
+                                                            <span class="material-symbols-outlined text-white">expand_more</span>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="flex-1">
+                                                        <h3 class="text-white font-bold text-base mb-1 group-hover:text-secondary-accent transition-colors line-clamp-1">@item.Title</h3>
+                                                        <div class="flex flex-col text-xs text-text-secondary gap-1">
+                                                            <span class="flex items-center gap-1">
+                                                                <span class="material-symbols-outlined text-[14px] text-primary">calendar_today</span>
+                                                                @item.StartDate.ToString("dd/MM/yyyy") - @item.EndDate.ToString("dd/MM/yyyy")
+                                                            </span>
+                                                            <span class="flex items-center gap-1">
+                                                                <span class="material-symbols-outlined text-[14px] text-red-400">location_on</span>
+                                                                <span class="line-clamp-1">@(string.IsNullOrEmpty(item.Location) ? "Chưa cập nhật" : item.Location)</span>
+                                                            </span>
+                                                        </div>
+                                                        <div class="mt-2">
+                                                            @if (isFinished)
+                                                            {
+                                                                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-gray-500/20 text-gray-400 border border-gray-500/20">Đã kết thúc</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-green-500/20 text-green-400 border border-green-500/20 animate-pulse">Sắp diễn ra</span>
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                </summary>
+                                                <div class="mt-4 ml-20 p-4 rounded-xl bg-black/20 border border-white/5 text-xs space-y-4 animate-[slideDown_0.3s_ease-in-out]">
+                                                    <div>
+                                                        <span class="font-bold text-text-secondary uppercase block mb-1">Mô tả:</span>
+                                                        <p class="text-white/80 leading-relaxed bg-white/5 p-2 rounded-lg">@(string.IsNullOrEmpty(item.Description) ? "Không có mô tả" : item.Description)</p>
+                                                    </div>
+                                                    @if (!string.IsNullOrEmpty(item.Services))
+                                                    {
+                                                        <div>
+                                                            <span class="font-bold text-text-secondary uppercase block mb-1">Dịch vụ đi kèm:</span>
+                                                            <div class="flex flex-wrap gap-2">
+                                                                @foreach (var svc in item.Services.Split(','))
+                                                                {
+                                                                    <span class="px-2 py-1 rounded-md bg-primary/10 text-primary border border-primary/20 flex items-center gap-1">
+                                                                        <span class="material-symbols-outlined text-[12px]">check</span> @svc.Trim()
+                                                                    </span>
+                                                                }
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </details>
+                                        </td>
+
+                                        <td class="px-6 py-4 align-top">
+                                            <div class="flex items-center gap-3">
+                                                <div class="size-9 rounded-full bg-surface-highlight flex items-center justify-center text-white font-bold border border-white/10 text-xs flex-shrink-0"
+                                                     style="background-image: url('https://ui-avatars.com/api/?name=@(item.Organizer?.UserName ?? "U")&background=random'); background-size: cover;">
+                                                </div>
+                                                <div class="overflow-hidden">
+                                                    <div class="font-bold text-white text-sm truncate">@(item.Organizer?.UserName ?? "Ẩn danh")</div>
+                                                    <div class="text-xs text-text-secondary truncate" title="@(item.Organizer?.Email)">@(item.Organizer?.Email ?? "Không có email")</div>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td class="px-6 py-4 text-center align-top">
+                                            <div class="flex flex-col items-center">
+                                                <span class="font-bold text-[#0bda73] text-base">@item.TicketPrice.ToString("#,##0") đ</span>
+                                                <span class="text-xs text-text-secondary px-2 py-0.5 rounded-full bg-white/5 border border-white/5 mt-1">@item.NumberOfTickets vé</span>
+                                            </div>
+                                        </td>
+
+                                        <td class="px-6 py-4 text-right align-top">
+                                            <button type="button"
+                                                    onclick="openDeleteModal(@item.Id, '@item.Title')"
+                                                    class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-red-500/10 hover:bg-red-600 text-red-500 hover:text-white border border-red-500/20 hover:border-red-600 transition-all font-bold text-xs group/btn">
+                                                <span class="material-symbols-outlined text-lg group-hover/btn:animate-bounce">delete</span>
+                                                <span>Xóa</span>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    @if (!Model.Any())
+                    {
+                        <div class="flex flex-col items-center justify-center py-16 text-text-secondary opacity-60">
+                            <span class="material-symbols-outlined text-6xl mb-2">event_busy</span>
+                            <p>Hệ thống chưa có sự kiện nào.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity" onclick="closeDeleteModal()"></div>
+
+        <div class="flex items-center justify-center min-h-screen px-4">
+            <div class="modal-content relative bg-[#1e1629] border border-red-500/30 rounded-3xl p-8 max-w-md w-full shadow-[0_0_50px_rgba(239,68,68,0.2)]">
+
+                <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-red-500/10 border border-red-500/20 mb-6 animate-pulse">
+                    <span class="material-symbols-outlined text-4xl text-red-500">warning</span>
+                </div>
+
+                <div class="text-center">
+                    <h3 class="text-2xl font-bold text-white mb-2">Xóa sự kiện này?</h3>
+                    <p class="text-text-secondary text-sm mb-6">
+                        Bạn đang chuẩn bị xóa sự kiện: <br>
+                        <span id="modalEventName" class="text-white font-bold text-base block mt-2 p-2 bg-white/5 rounded-lg border border-white/10"></span>
+                    </p>
+                    <p class="text-red-400 text-xs italic mb-8">
+                        <span class="font-bold">LƯU Ý:</span> Hành động này không thể hoàn tác. Toàn bộ vé và dữ liệu liên quan sẽ bị xóa vĩnh viễn.
+                    </p>
+                </div>
+
+                <div class="flex gap-3">
+                    <button type="button" onclick="closeDeleteModal()" class="flex-1 px-4 py-3 rounded-xl border border-white/10 text-white hover:bg-white/5 transition-colors font-bold text-sm">
+                        Hủy bỏ
+                    </button>
+
+                    <form id="deleteForm" asp-action="DeleteEvent" method="post" class="flex-1">
+                        <input type="hidden" name="id" id="deleteIdInput" />
+                        <button type="submit" class="w-full px-4 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white shadow-lg shadow-red-600/30 transition-all font-bold text-sm flex items-center justify-center gap-2">
+                            <span class="material-symbols-outlined text-lg">delete_forever</span>
+                            Xác nhận Xóa
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tìm kiếm
+        function searchTable() {
+            var input = document.getElementById("searchInput");
+            var filter = input.value.toUpperCase();
+            var table = document.getElementById("eventTable");
+            var tr = table.getElementsByTagName("tr");
+
+            for (var i = 1; i < tr.length; i++) {
+                var h3 = tr[i].querySelector("h3");
+                if (h3) {
+                    var txtValue = h3.textContent || h3.innerText;
+                    if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                        tr[i].style.display = "";
+                    } else {
+                        tr[i].style.display = "none";
+                    }
+                }
+            }
+        }
+
+        // --- LOGIC MODAL ---
+        function openDeleteModal(id, title) {
+            // 1. Gán ID vào input hidden
+            document.getElementById('deleteIdInput').value = id;
+            // 2. Gán tên sự kiện để hiển thị cho user thấy
+            document.getElementById('modalEventName').innerText = title;
+            // 3. Hiện modal
+            document.getElementById('deleteModal').classList.remove('hidden');
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>

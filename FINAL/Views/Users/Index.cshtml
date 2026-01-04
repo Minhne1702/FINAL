@@ -1,0 +1,204 @@
+﻿@model IEnumerable<FINAL.Models.UserRolesViewModel>
+
+@{
+    ViewData["Title"] = "Quản lý Tài khoản - Event Master";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html class="dark" lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>@ViewData["Title"]</title>
+
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#660fbd", "primary-hover": "#540b9c", "secondary-accent": "#d946ef",
+                        "background-light": "#f7f6f8", "background-dark": "#130b1b",
+                        "surface-dark": "#1e1629", "surface-highlight": "#2d213f", "text-secondary": "#ad92c9",
+                    },
+                    fontFamily: { "display": ["Manrope", "sans-serif"], "body": ["Noto Sans", "sans-serif"] },
+                },
+            },
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #362348;
+            border-radius: 4px;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: #660fbd;
+            }
+
+        .glass-panel {
+            background: rgba(45, 33, 63, 0.4);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #ffffff 0%, #d946ef 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white font-display overflow-hidden h-screen flex flex-col">
+
+    <header class="h-20 flex items-center justify-between px-6 lg:px-20 border-b border-[#362348]/30 bg-background-dark/80 backdrop-blur-md z-10 shrink-0">
+        <div class="flex items-center gap-4">
+            <a asp-controller="Admin" asp-action="Index" class="p-2 rounded-full hover:bg-white/10 text-white transition-colors" title="Về Dashboard">
+                <span class="material-symbols-outlined">arrow_back</span>
+            </a>
+            <div class="flex items-center gap-3">
+                <div class="size-8 text-primary flex-shrink-0">
+                    <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M47.2426 24L24 47.2426L0.757355 24L24 0.757355L47.2426 24ZM12.2426 21H35.7574L24 9.24264L12.2426 21Z" fill="currentColor" fill-rule="evenodd"></path></svg>
+                </div>
+                <h2 class="text-xl font-bold text-white tracking-tight">
+                    Event <span class="text-secondary-accent font-normal">Master</span> <span class="text-red-500 font-normal">Users</span>
+                </h2>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="flex items-center gap-3 pl-4 border-l border-white/10">
+                <div class="text-right hidden md:block">
+                    <div class="text-sm font-bold text-white">@User.Identity.Name</div>
+                    <div class="text-xs text-red-400">Administrator</div>
+                </div>
+                <div class="bg-center bg-no-repeat bg-cover rounded-full size-10 shrink-0 border border-white/20" style='background-image: url("https://ui-avatars.com/api/?name=@User.Identity.Name&background=ef4444&color=fff");'></div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 flex flex-col overflow-hidden relative bg-background-dark w-full">
+        <div class="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] bg-red-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute bottom-[-10%] left-[-10%] w-[500px] h-[500px] bg-primary/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <div class="flex-1 overflow-y-auto p-6 lg:p-10 z-10 scroll-smooth">
+            <div class="max-w-7xl mx-auto w-full">
+
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+                    <div>
+                        <h1 class="text-3xl font-extrabold text-white tracking-tight mb-2">Quản lý <span class="gradient-text">Tài khoản</span></h1>
+                        <p class="text-text-secondary text-sm">Phân quyền và quản lý danh sách người dùng hệ thống.</p>
+                    </div>
+
+                    @if (TempData["Message"] != null)
+                    {
+                        <div class="px-4 py-3 rounded-xl bg-green-500/10 border border-green-500/20 text-green-400 text-sm font-bold flex items-center gap-2 animate-pulse">
+                            <span class="material-symbols-outlined text-lg">check_circle</span>
+                            @TempData["Message"]
+                        </div>
+                    }
+                </div>
+
+                <div class="glass-panel rounded-3xl overflow-hidden border border-white/10 shadow-2xl">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-white/5 text-text-secondary text-xs uppercase font-bold tracking-wider">
+                                <tr>
+                                    <th class="px-6 py-4">Tài khoản / Email</th>
+                                    <th class="px-6 py-4">Họ tên</th>
+                                    <th class="px-6 py-4">Vai trò hiện tại</th>
+                                    <th class="px-6 py-4 text-center">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/5 text-sm text-gray-300">
+                                @foreach (var user in Model)
+                                {
+                                    <tr class="hover:bg-white/5 transition-colors group">
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center gap-3">
+                                                <div class="size-9 rounded-full bg-surface-highlight flex items-center justify-center text-primary font-bold border border-white/10">
+                                                    @(user.Email?.Substring(0, 1).ToUpper() ?? "U")
+                                                </div>
+                                                <div class="font-bold text-white group-hover:text-secondary-accent transition-colors">@user.Email</div>
+                                            </div>
+                                        </td>
+
+                                        <td class="px-6 py-4">
+                                            <span class="text-white">@(user.FullName ?? "Chưa cập nhật")</span>
+                                        </td>
+
+                                        <td class="px-6 py-4">
+                                            @foreach (var role in user.Roles)
+                                            {
+                                                if (role == "Admin")
+                                                {
+                                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-500/10 text-red-400 border border-red-500/20 text-[10px] font-bold uppercase tracking-wider">
+                                                        <span class="size-1.5 rounded-full bg-red-500"></span> Admin
+                                                    </span>
+                                                }
+                                                else if (role == "Stakeholder")
+                                                {
+                                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-orange-500/10 text-orange-400 border border-orange-500/20 text-[10px] font-bold uppercase tracking-wider">
+                                                        <span class="size-1.5 rounded-full bg-orange-500"></span> Manager
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20 text-[10px] font-bold uppercase tracking-wider">
+                                                        <span class="size-1.5 rounded-full bg-blue-500"></span> User
+                                                    </span>
+                                                }
+                                            }
+                                        </td>
+
+                                        <td class="px-6 py-4 text-center">
+                                            @if (user.Roles.Contains("Admin"))
+                                            {
+                                                <span class="text-text-secondary text-xs italic opacity-50 cursor-not-allowed">Quản trị viên</span>
+                                            }
+                                            else
+                                            {
+                                                <form asp-action="SwitchRole" method="post" class="inline-block">
+                                                    <input type="hidden" name="userId" value="@user.UserId" />
+
+                                                    @if (user.Roles.Contains("Stakeholder"))
+                                                    {
+                                                        <button type="submit" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white border border-red-500/20 transition-all text-xs font-bold w-32 justify-center" title="Hạ quyền xuống User">
+                                                            <span class="material-symbols-outlined text-sm">arrow_downward</span> Hạ quyền
+                                                        </button>
+                                                    }
+                                                    else
+                                                    {
+                                                        <button type="submit" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-green-500/10 hover:bg-green-500 text-green-500 hover:text-white border border-green-500/20 transition-all text-xs font-bold w-32 justify-center" title="Cấp quyền Manager">
+                                                            <span class="material-symbols-outlined text-sm">arrow_upward</span> Lên Manager
+                                                        </button>
+                                                    }
+                                                </form>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>

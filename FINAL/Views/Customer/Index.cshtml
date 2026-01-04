@@ -1,0 +1,246 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using FINAL.Models
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    ViewData["Title"] = "Dashboard Khách Hàng";
+    Layout = null; // Tắt Layout mặc định để dùng giao diện riêng full màn hình
+    var user = await UserManager.GetUserAsync(User);
+}
+
+<!DOCTYPE html>
+<html class="dark" lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>@ViewData["Title"]</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#660fbd",
+                        "primary-dark": "#4d3267",
+                        "secondary": "#ad92c9",
+                        "background-light": "#f7f6f8",
+                        "background-dark": "#1a1122",
+                        "surface-dark": "#2d1f36",
+                        "border-dark": "#362348",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"],
+                        "body": ["Noto Sans", "sans-serif"],
+                    },
+                    borderRadius: { "DEFAULT": "1rem", "lg": "1.5rem", "xl": "2rem", "2xl": "3rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a1122;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #362348;
+            border-radius: 4px;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: #4d3267;
+            }
+    </style>
+</head>
+<body class="bg-background-dark text-white font-display overflow-hidden h-screen flex">
+
+    <aside class="w-72 flex-shrink-0 border-r border-border-dark flex flex-col bg-[#1a1122] h-full transition-all duration-300">
+        <div class="p-6 flex flex-col h-full justify-between">
+            <div class="flex flex-col gap-8">
+                <div class="flex items-center gap-4 p-2 rounded-xl hover:bg-surface-dark transition-colors cursor-pointer group">
+                    <div class="bg-center bg-no-repeat bg-cover rounded-full size-12 ring-2 ring-primary/50 group-hover:ring-primary transition-all"
+                         style='background-image: url("https://ui-avatars.com/api/?name=@User.Identity.Name&background=660fbd&color=fff");'></div>
+                    <div class="flex flex-col">
+                        <h1 class="text-white text-base font-bold leading-normal truncate w-40">@User.Identity.Name</h1>
+                        <p class="text-secondary text-xs font-normal leading-normal">Thành viên</p>
+                    </div>
+                </div>
+
+                <nav class="flex flex-col gap-2">
+                    <a asp-controller="Customer" asp-action="Index" class="flex items-center gap-4 px-4 py-3 rounded-full bg-primary text-white shadow-lg shadow-primary/20">
+                        <span class="material-symbols-outlined filled">dashboard</span>
+                        <span class="text-sm font-bold">Tổng quan</span>
+                    </a>
+                    <a asp-controller="Bookings" asp-action="Index" class="flex items-center gap-4 px-4 py-3 rounded-full text-secondary hover:bg-surface-dark hover:text-white transition-all">
+                        <span class="material-symbols-outlined">calendar_month</span>
+                        <span class="text-sm font-medium">Đặt sự kiện</span>
+                    </a>
+                    <a asp-controller="Bookings" asp-action="MyTickets" class="flex items-center gap-4 px-4 py-3 rounded-full text-secondary hover:bg-surface-dark hover:text-white transition-all">
+                        <span class="material-symbols-outlined">confirmation_number</span>
+                        <span class="text-sm font-medium">Vé của tôi</span>
+                    </a>
+                    <a asp-controller="Chat" asp-action="Index" class="flex items-center gap-4 px-4 py-3 rounded-full text-secondary hover:bg-surface-dark hover:text-white transition-all">
+                        <span class="material-symbols-outlined">chat</span>
+                        <span class="text-sm font-medium">Hỗ trợ Chat</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="flex flex-col gap-4">
+                <div class="p-4 rounded-xl bg-gradient-to-br from-surface-dark to-[#1a1122] border border-border-dark">
+                    <div class="flex items-center gap-2 mb-2 text-secondary">
+                        <span class="material-symbols-outlined text-lg">headphones</span>
+                        <span class="text-xs font-bold uppercase tracking-wider">Hỗ trợ 24/7</span>
+                    </div>
+                    <p class="text-sm text-white mb-3">Gặp vấn đề với vé của bạn?</p>
+                    <a asp-controller="Chat" asp-action="Index" class="block w-full py-2 bg-surface-dark hover:bg-[#3d2a4a] text-white text-xs font-bold rounded-lg transition-colors text-center">Chat ngay</a>
+                </div>
+
+                <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post">
+                    <button type="submit" class="flex items-center gap-3 px-4 py-2 text-secondary hover:text-white transition-colors w-full">
+                        <span class="material-symbols-outlined">logout</span>
+                        <span class="text-sm font-medium">Đăng xuất</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col min-w-0 bg-background-dark relative">
+        <header class="flex items-center justify-between border-b border-border-dark px-8 py-5 bg-background-dark/95 backdrop-blur-md sticky top-0 z-20">
+            <div class="flex items-center gap-4">
+                <div class="size-8 text-primary">
+                    <span class="material-symbols-outlined text-3xl">celebration</span>
+                </div>
+                <h2 class="text-white text-xl font-black tracking-tight">Event Master Dashboard</h2>
+            </div>
+            <div class="flex items-center gap-6">
+                <div class="relative group hidden md:block">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-secondary group-focus-within:text-white transition-colors">
+                        <span class="material-symbols-outlined">search</span>
+                    </div>
+                    <input class="bg-surface-dark border-none rounded-full py-2.5 pl-10 pr-4 w-64 text-sm text-white placeholder-secondary focus:ring-2 focus:ring-primary focus:bg-[#362348] transition-all" placeholder="Tìm kiếm..." type="text" />
+                </div>
+
+                <a asp-controller="Home" asp-action="Index" class="size-10 rounded-full bg-surface-dark hover:bg-[#362348] flex items-center justify-center text-white transition-colors" title="Về trang chủ">
+                    <span class="material-symbols-outlined text-[20px]">home</span>
+                </a>
+            </div>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-8">
+            <div class="max-w-[1200px] mx-auto flex flex-col gap-8">
+
+                <div class="flex flex-col gap-1">
+                    <h1 class="text-4xl font-black text-white leading-tight tracking-tight">Xin chào, @(user?.FullName ?? User.Identity.Name) <span class="text-primary animate-pulse">👋</span></h1>
+                    <p class="text-secondary text-lg">Chào mừng trở lại! Bạn muốn làm gì hôm nay?</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 bg-surface-dark rounded-2xl p-6 border border-border-dark shadow-xl flex flex-col justify-between relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 -mr-16 -mt-16 size-64 bg-primary/20 rounded-full blur-3xl pointer-events-none group-hover:bg-primary/30 transition-all duration-500"></div>
+                        <div class="flex items-center justify-between mb-6 relative z-10">
+                            <h3 class="text-xl font-bold">Tài khoản của bạn</h3>
+                        </div>
+                        <div class="grid grid-cols-3 gap-4 relative z-10">
+                            <div class="flex flex-col gap-1 p-4 rounded-xl bg-[#1a1122]/50 border border-white/5 hover:border-primary/50 transition-colors">
+                                <span class="text-secondary text-xs uppercase font-bold tracking-wider">Trạng thái</span>
+                                <div class="flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-green-500 filled">verified</span>
+                                    <span class="text-2xl font-bold text-white">Active</span>
+                                </div>
+                            </div>
+                            <div class="flex flex-col gap-1 p-4 rounded-xl bg-[#1a1122]/50 border border-white/5 hover:border-primary/50 transition-colors">
+                                <span class="text-secondary text-xs uppercase font-bold tracking-wider">Email</span>
+                                <div class="flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-purple-400">mail</span>
+                                    <span class="text-sm font-bold text-white truncate">@User.Identity.Name</span>
+                                </div>
+                            </div>
+                            <div class="flex flex-col gap-1 p-4 rounded-xl bg-[#1a1122]/50 border border-white/5 hover:border-primary/50 transition-colors">
+                                <span class="text-secondary text-xs uppercase font-bold tracking-wider">Hỗ trợ</span>
+                                <div class="flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-pink-400">support_agent</span>
+                                    <span class="text-lg font-bold text-white">24/7</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-1 bg-gradient-to-br from-primary to-[#4d3267] rounded-2xl p-6 shadow-xl text-white flex flex-col justify-center gap-4 relative overflow-hidden">
+                        <div class="absolute bottom-0 right-0 -mb-8 -mr-8 size-40 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+                        <h3 class="text-lg font-bold relative z-10">Thao tác nhanh</h3>
+                        <div class="flex flex-col gap-3 relative z-10">
+                            <a asp-controller="Bookings" asp-action="Index" class="flex items-center justify-between w-full p-3 bg-white/10 hover:bg-white/20 rounded-xl transition-all border border-white/10 group">
+                                <div class="flex items-center gap-3">
+                                    <span class="p-2 bg-white text-primary rounded-lg material-symbols-outlined text-sm">add</span>
+                                    <span class="font-bold text-sm">Đặt sự kiện mới</span>
+                                </div>
+                                <span class="material-symbols-outlined text-white/50 group-hover:text-white text-sm">arrow_forward_ios</span>
+                            </a>
+                            <a asp-controller="Bookings" asp-action="MyTickets" class="flex items-center justify-between w-full p-3 bg-white/10 hover:bg-white/20 rounded-xl transition-all border border-white/10 group">
+                                <div class="flex items-center gap-3">
+                                    <span class="p-2 bg-white/10 text-white rounded-lg material-symbols-outlined text-sm">qr_code_2</span>
+                                    <span class="font-bold text-sm">Vé của tôi</span>
+                                </div>
+                                <span class="material-symbols-outlined text-white/50 group-hover:text-white text-sm">arrow_forward_ios</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+                    <div class="xl:col-span-2 flex flex-col gap-6">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-2xl font-bold text-white">Gợi ý cho bạn</h3>
+                        </div>
+                        <div class="relative w-full h-[350px] rounded-2xl overflow-hidden group shadow-2xl">
+                            <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105" style="background-image: url('https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=2070&auto=format&fit=crop');"></div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-background-dark via-background-dark/60 to-transparent"></div>
+                            <div class="absolute bottom-0 left-0 w-full p-8 flex flex-col gap-4">
+                                <div class="flex items-center gap-3">
+                                    <span class="px-3 py-1 bg-primary text-white text-xs font-bold uppercase rounded-full tracking-wide">Hot</span>
+                                </div>
+                                <h2 class="text-3xl font-black text-white leading-none">Khám phá các sự kiện đỉnh cao</h2>
+                                <div class="mt-2 flex gap-4">
+                                    <a asp-controller="Bookings" asp-action="Index" class="bg-primary hover:bg-[#7b2dc9] text-white px-8 py-3 rounded-full font-bold transition-all shadow-lg shadow-primary/30 transform hover:-translate-y-1">
+                                        Xem danh sách sự kiện
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-6">
+                        <div class="bg-surface-dark rounded-2xl border border-border-dark overflow-hidden flex flex-col">
+                            <div class="p-5 border-b border-border-dark flex justify-between items-center">
+                                <h3 class="font-bold text-lg text-white">Bạn cần hỗ trợ?</h3>
+                            </div>
+                            <div class="p-5 flex flex-col gap-4">
+                                <p class="text-secondary text-sm">Đội ngũ của chúng tôi luôn sẵn sàng hỗ trợ bạn 24/7 để đảm bảo trải nghiệm tốt nhất.</p>
+                                <a asp-controller="Chat" asp-action="Index" class="w-full py-3 bg-white/5 hover:bg-white/10 rounded-xl border border-border-dark text-sm font-bold text-white transition-all flex items-center justify-center gap-2">
+                                    <span class="material-symbols-outlined text-lg">chat</span>
+                                    Nhắn tin với Admin
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,77 @@
+﻿@model IEnumerable<FINAL.Models.Event>
+
+@{
+    ViewData["Title"] = "Lịch sử đặt vé & Hóa đơn";
+}
+
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-primary"><i class="fa fa-file-invoice-dollar"></i> LỊCH SỬ ĐẶT VÉ</h2>
+            <p class="text-muted">Xem lại các sự kiện bạn đã đăng ký.</p>
+        </div>
+        <a asp-controller="Customer" asp-action="Index" class="btn btn-secondary shadow-sm">
+            <i class="fa fa-arrow-left"></i> Quay lại Dashboard
+        </a>
+    </div>
+
+    <div class="card shadow border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle mb-0">
+                    <thead class="bg-success text-white">
+                        <tr>
+                            <th class="ps-4 py-3">Tên sự kiện</th>
+                            <th>Thời gian</th>
+                            <th>Địa điểm</th>
+                            <th>Dịch vụ</th>
+                            <th class="text-end">Tổng tiền</th>
+                            <th class="text-center">Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                var isFinished = DateTime.Now > item.EndDate;
+                                <tr>
+                                    <td class="ps-4 fw-bold text-primary">@item.Title</td>
+                                    <td>
+                                        <div class="small fw-bold"><i class="fa fa-calendar-check text-success"></i> @item.StartDate.ToString("dd/MM/yyyy HH:mm")</div>
+                                        <div class="small text-muted ms-3"><i class="fa fa-arrow-down"></i> đến @item.EndDate.ToString("dd/MM/yyyy HH:mm")</div>
+                                    </td>
+                                    <td><span class="badge bg-light text-dark border">@item.Location</span></td>
+                                    <td><small class="text-muted">@item.Services</small></td>
+                                    <td class="text-end fw-bold text-danger fs-5">
+                                        @item.TicketPrice.ToString("N0") ₫
+                                    </td>
+                                    <td class="text-center">
+                                        @if (isFinished)
+                                        {
+                                            <span class="badge bg-secondary">Đã kết thúc</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success">Sắp diễn ra</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center py-5">
+                                    <i class="fa fa-inbox fa-3x text-muted mb-3"></i>
+                                    <p class="text-muted">Bạn chưa đặt sự kiện nào.</p>
+                                    <a asp-action="Create" class="btn btn-primary btn-sm">Đặt ngay</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,447 @@
+﻿@{
+    ViewData["Title"] = "Trang Chủ - Event Master";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html class="dark" lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>@ViewData["Title"]</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#660fbd",
+                        "background-light": "#f7f6f8",
+                        "background-dark": "#191022",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Hiệu ứng Fade in */
+        .animate-fade-in-up {
+            animation: fadeInUp 0.8s ease-out;
+        }
+        @@keyframes fadeInUp {
+            from
+
+        {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-[#111418] dark:text-white overflow-x-hidden">
+    <div class="relative flex flex-col min-h-screen w-full">
+
+        <header class="sticky top-0 z-50 w-full backdrop-blur-md bg-background-dark/80 border-b border-[#362348]">
+            <div class="px-4 md:px-10 py-3 flex items-center justify-between max-w-[1440px] mx-auto w-full">
+                <div class="flex items-center gap-4 text-white">
+                    <div class="size-8 flex items-center justify-center bg-primary/20 rounded-full text-primary">
+                        <span class="material-symbols-outlined text-2xl">celebration</span>
+                    </div>
+                    <h2 class="text-white text-xl font-bold leading-tight tracking-[-0.015em]">Event Master</h2>
+                </div>
+
+                <div class="hidden lg:flex items-center gap-9">
+                    <a class="text-white hover:text-primary transition-colors text-sm font-bold leading-normal relative after:content-[''] after:absolute after:-bottom-6 after:left-0 after:w-full after:h-0.5 after:bg-primary" asp-controller="Home" asp-action="Index">Trang chủ</a>
+                    <a class="text-white/70 hover:text-white hover:text-primary transition-colors text-sm font-medium leading-norma" asp-controller="Home" asp-action="Service">Dịch vụ</a>
+                    <a class="text-white/70 hover:text-white hover:text-primary transition-colors text-sm font-medium leading-norma" asp-controller="Home" asp-action="Library">Thư viện</a>
+                    <a class="text-white/70 hover:text-white hover:text-primary transition-colors text-sm font-medium leading-normal" asp-controller="Home" asp-action="Contact">Liên hệ</a>
+                </div>
+
+                <div class="flex gap-3 items-center">
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                    // ĐÃ ĐĂNG NHẬP
+                        <span class="text-white text-sm mr-2 hidden md:inline">Chào, <b>@User.Identity.Name</b></span>
+
+                        // Nút vào Dashboard (Check quyền)
+                        if (User.IsInRole("Admin") || User.IsInRole("Stakeholder"))
+                        {
+                            <a href="/Manager/Index" class="flex min-w-[84px] items-center justify-center rounded-full h-10 px-6 bg-primary hover:bg-primary/90 text-white text-sm font-bold shadow-[0_0_20px_rgba(102,15,189,0.3)] transition-all">
+                                Quản lý
+                            </a>
+                        }
+                        else
+                        {
+                            <a href="/Customer/Index" class="flex min-w-[84px] items-center justify-center rounded-full h-10 px-6 bg-primary hover:bg-primary/90 text-white text-sm font-bold shadow-[0_0_20px_rgba(102,15,189,0.3)] transition-all">
+                                Dashboard
+                            </a>
+                        }
+
+                // Nút Đăng xuất
+                        <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                            <button type="submit" class="flex items-center justify-center rounded-full h-10 px-4 bg-white/5 hover:bg-red-500/20 text-white hover:text-red-400 text-sm font-bold transition-all border border-white/10" title="Đăng xuất">
+                                <span class="material-symbols-outlined text-lg">logout</span>
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        // CHƯA ĐĂNG NHẬP
+                        <a href="/Identity/Account/Login" class="flex min-w-[84px] items-center justify-center rounded-full h-10 px-6 bg-white/5 hover:bg-white/10 text-white text-sm font-bold transition-all border border-white/10">
+                            Đăng nhập
+                        </a>
+                        <a href="/Identity/Account/Register" class="flex min-w-[84px] items-center justify-center rounded-full h-10 px-6 bg-primary hover:bg-primary/90 text-white text-sm font-bold shadow-[0_0_20px_rgba(102,15,189,0.3)] transition-all">
+                            Đăng ký
+                        </a>
+                    }
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 flex flex-col items-center w-full">
+            <section class="w-full px-4 md:px-10 py-6 max-w-[1440px]">
+                <div class="relative w-full rounded-xl overflow-hidden min-h-[560px] flex items-center justify-center bg-cover bg-center group"
+                     style="background-image: linear-gradient(rgba(25, 16, 34, 0.4) 0%, rgba(25, 16, 34, 0.7) 100%), url('https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=2098&auto=format&fit=crop');">
+
+                    <div class="absolute inset-0 bg-gradient-to-t from-background-dark via-transparent to-transparent opacity-90"></div>
+
+                    <div class="relative z-10 flex flex-col gap-6 text-center items-center max-w-4xl px-4 animate-fade-in-up">
+                        <h1 class="text-white text-5xl md:text-7xl font-black leading-[1.1] tracking-[-0.033em]">
+                            Nâng Tầm <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#d2aaff] to-[#a362ff]">Sự Kiện</span> Của Bạn
+                        </h1>
+                        <p class="text-white/80 text-lg md:text-xl font-medium max-w-2xl leading-relaxed">
+                            Giải pháp đặt lịch chuyên nghiệp và sang trọng cho mọi khoảnh khắc đáng nhớ. Từ tiệc cưới lãng mạn đến hội nghị đẳng cấp.
+                        </p>
+
+                        <div class="mt-8 p-2 bg-white/10 backdrop-blur-lg border border-white/10 rounded-full flex flex-col sm:flex-row gap-2 w-full max-w-2xl shadow-2xl">
+                            <div class="flex-1 flex items-center px-4 h-12 border-b sm:border-b-0 sm:border-r border-white/10">
+                                <span class="material-symbols-outlined text-white/50 mr-3">search</span>
+                                <input class="bg-transparent border-none text-white placeholder-white/50 focus:ring-0 w-full text-sm outline-none" placeholder="Tìm tên sự kiện..." type="text" />
+                            </div>
+                            <a href="/Bookings/Index" class="h-12 px-8 bg-primary hover:bg-primary/90 text-white rounded-full font-bold text-sm flex items-center justify-center gap-2 transition-all">
+                                <span>Khám phá ngay</span>
+                                <span class="material-symbols-outlined text-lg">arrow_forward</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="w-full px-4 md:px-10 py-12 max-w-[1440px]">
+                <div class="flex items-center justify-between mb-8 px-2">
+                    <h2 class="text-white text-3xl font-bold tracking-tight">Các Loại Sự Kiện</h2>
+                    <div class="flex gap-2">
+                        <button class="size-10 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white transition-colors">
+                            <span class="material-symbols-outlined">arrow_back</span>
+                        </button>
+                        <button class="size-10 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white transition-colors">
+                            <span class="material-symbols-outlined">arrow_forward</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex overflow-x-auto no-scrollbar gap-6 pb-4">
+                    <div class="flex flex-col gap-4 min-w-[280px] md:min-w-[320px] group cursor-pointer">
+                        <div class="w-full aspect-[3/4] rounded-xl overflow-hidden relative">
+                            <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110" style="background-image: url('https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=80&w=2069&auto=format&fit=crop');"></div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex flex-col justify-end p-6">
+                                <span class="bg-primary/80 backdrop-blur-sm text-white text-xs font-bold px-3 py-1 rounded-full w-fit mb-2">Phổ biến</span>
+                                <h3 class="text-white text-xl font-bold">Tiệc Cưới</h3>
+                                <p class="text-white/70 text-sm mt-1">Không gian lãng mạn & tinh tế</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-4 min-w-[280px] md:min-w-[320px] group cursor-pointer">
+                        <div class="w-full aspect-[3/4] rounded-xl overflow-hidden relative">
+                            <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110" style="background-image: url('https://images.unsplash.com/photo-1540575467063-178a50c2df87?q=80&w=2070&auto=format&fit=crop');"></div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex flex-col justify-end p-6">
+                                <h3 class="text-white text-xl font-bold">Hội Nghị</h3>
+                                <p class="text-white/70 text-sm mt-1">Chuyên nghiệp & Đẳng cấp</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-4 min-w-[280px] md:min-w-[320px] group cursor-pointer">
+                        <div class="w-full aspect-[3/4] rounded-xl overflow-hidden relative">
+                            <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110" style="background-image: url('https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?q=80&w=2070&auto=format&fit=crop');"></div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex flex-col justify-end p-6">
+                                <h3 class="text-white text-xl font-bold">Sinh Nhật</h3>
+                                <p class="text-white/70 text-sm mt-1">Ấm cúng & Vui vẻ</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-4 min-w-[280px] md:min-w-[320px] group cursor-pointer">
+                        <div class="w-full aspect-[3/4] rounded-xl overflow-hidden relative">
+                            <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110" style="background-image: url('https://sukienngocnam.com.vn/wp-content/uploads/2023/03/to-chuc-su-kien-am-nhac4-1024x683.jpg');"></div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex flex-col justify-end p-6">
+                                <h3 class="text-white text-xl font-bold">Âm Nhạc</h3>
+                                <p class="text-white/70 text-sm mt-1">Sôi động & Bùng nổ</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="w-full px-4 md:px-10 py-16 max-w-[1440px]">
+                <div class="bg-[#241830] rounded-xl p-8 md:p-16 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 bg-primary/20 rounded-full blur-3xl"></div>
+                    <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 bg-primary/10 rounded-full blur-3xl"></div>
+                    <div class="relative z-10 flex flex-col md:flex-row gap-12">
+                        <div class="md:w-1/3 flex flex-col gap-6">
+                            <h2 class="text-white text-3xl md:text-4xl font-black tracking-tight leading-tight">Tại Sao Chọn<br />Event Master?</h2>
+                            <p class="text-white/70 text-base leading-relaxed">
+                                Chúng tôi mang đến trải nghiệm đặt lịch sự kiện mượt mà nhất với đội ngũ hỗ trợ tận tâm và mạng lưới đối tác hàng đầu.
+                            </p>
+                            <button class="w-fit px-6 h-12 rounded-full border border-white/20 text-white font-bold hover:bg-white hover:text-background-dark transition-all">
+                                Tìm hiểu thêm
+                            </button>
+                        </div>
+                        <div class="md:w-2/3 grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="flex flex-col gap-3">
+                                <div class="size-12 rounded-full bg-primary/20 flex items-center justify-center text-primary mb-2">
+                                    <span class="material-symbols-outlined text-2xl">flash_on</span>
+                                </div>
+                                <h3 class="text-white text-lg font-bold">Đặt lịch nhanh chóng</h3>
+                                <p class="text-white/60 text-sm leading-relaxed">Quy trình tối ưu hóa giúp bạn hoàn tất đặt chỗ chỉ trong 3 bước đơn giản.</p>
+                            </div>
+                            <div class="flex flex-col gap-3">
+                                <div class="size-12 rounded-full bg-primary/20 flex items-center justify-center text-primary mb-2">
+                                    <span class="material-symbols-outlined text-2xl">diamond</span>
+                                </div>
+                                <h3 class="text-white text-lg font-bold">Địa điểm cao cấp</h3>
+                                <p class="text-white/60 text-sm leading-relaxed">Chỉ những địa điểm đạt chuẩn 5 sao mới được có mặt trên hệ thống của chúng tôi.</p>
+                            </div>
+                            <div class="flex flex-col gap-3">
+                                <div class="size-12 rounded-full bg-primary/20 flex items-center justify-center text-primary mb-2">
+                                    <span class="material-symbols-outlined text-2xl">verified_user</span>
+                                </div>
+                                <h3 class="text-white text-lg font-bold">Thanh toán an toàn</h3>
+                                <p class="text-white/60 text-sm leading-relaxed">Hệ thống bảo mật đa lớp đảm bảo mọi giao dịch của bạn luôn an toàn tuyệt đối.</p>
+                            </div>
+                            <div class="flex flex-col gap-3">
+                                <div class="size-12 rounded-full bg-primary/20 flex items-center justify-center text-primary mb-2">
+                                    <span class="material-symbols-outlined text-2xl">support_agent</span>
+                                </div>
+                                <h3 class="text-white text-lg font-bold">Hỗ trợ 24/7</h3>
+                                <p class="text-white/60 text-sm leading-relaxed">Đội ngũ chuyên gia luôn sẵn sàng giải quyết mọi vấn đề của bạn bất cứ lúc nào.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="w-full px-4 md:px-10 py-12 max-w-[1440px]">
+                <div class="flex flex-col gap-2 mb-10 text-center">
+                    <h2 class="text-white text-3xl font-bold tracking-tight">Không Gian Đẳng Cấp</h2>
+                    <p class="text-white/60">Khám phá những địa điểm được yêu thích nhất tháng này</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 h-auto md:h-[500px]">
+                    <div class="md:col-span-2 md:row-span-2 rounded-xl overflow-hidden relative group">
+                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105" style='background-image: url("https://images.unsplash.com/photo-1566737236500-c8ac43014a67?q=80&w=2070&auto=format&fit=crop");'>
+                        </div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-80 group-hover:opacity-60 transition-opacity"></div>
+                        <div class="absolute bottom-0 left-0 p-6 w-full">
+                            <h3 class="text-white text-2xl font-bold">Royal Palace Hotel</h3>
+                            <div class="flex items-center gap-2 mt-2">
+                                <span class="material-symbols-outlined text-primary text-sm">location_on</span>
+                                <span class="text-white/80 text-sm">Hồ Chí Minh</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="rounded-xl overflow-hidden relative group min-h-[200px]">
+                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105" style='background-image: url("https://images.unsplash.com/photo-1510076857177-7470076d4098?q=80&w=2072&auto=format&fit=crop");'>
+                        </div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-80 group-hover:opacity-60 transition-opacity"></div>
+                        <div class="absolute bottom-0 left-0 p-4 w-full">
+                            <h3 class="text-white text-lg font-bold">Sky Garden</h3>
+                            <p class="text-white/70 text-xs">Hà Nội</p>
+                        </div>
+                    </div>
+                    <div class="rounded-xl overflow-hidden relative group min-h-[200px]">
+                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105" style='background-image: url("https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop");'>
+                        </div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-80 group-hover:opacity-60 transition-opacity"></div>
+                        <div class="absolute bottom-0 left-0 p-4 w-full">
+                            <h3 class="text-white text-lg font-bold">White Space Center</h3>
+                            <p class="text-white/70 text-xs">Đà Nẵng</p>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-2 rounded-xl overflow-hidden relative group min-h-[200px]">
+                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105" style='background-image: url("https://images.unsplash.com/photo-1540541338287-41700207dee6?q=80&w=2070&auto=format&fit=crop");'>
+                        </div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-80 group-hover:opacity-60 transition-opacity"></div>
+                        <div class="absolute bottom-0 left-0 p-4 w-full flex justify-between items-end">
+                            <div>
+                                <h3 class="text-white text-lg font-bold">Ocean View Deck</h3>
+                                <p class="text-white/70 text-xs">Nha Trang</p>
+                            </div>
+                            <button class="bg-white/20 hover:bg-white/30 backdrop-blur-md rounded-full px-4 py-2 text-white text-xs font-bold transition-all">
+                                Xem chi tiết
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="w-full px-4 md:px-10 py-16 max-w-[1440px] bg-[#1a1122]">
+                <div class="text-center mb-12">
+                    <h2 class="text-white text-3xl font-bold tracking-tight">Khách Hàng Nói Gì?</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="bg-[#2a1d35] p-6 rounded-lg border border-white/5 hover:border-primary/30 transition-all flex flex-col gap-4">
+                        <div class="flex items-center gap-1 text-yellow-500">
+                            <span class="material-symbols-outlined text-sm">star</span>
+                            <span class="material-symbols-outlined text-sm">star</span>
+                            <span class="material-symbols-outlined text-sm">star</span>
+                            <span class="material-symbols-outlined text-sm">star</span>
+                            <span class="material-symbols-outlined text-sm">star</span>
+                        </div>
+                        <p class="text-white/80 text-sm leading-relaxed flex-1">
+                            "Dịch vụ tuyệt vời! Tôi đã tìm được địa điểm tổ chức đám cưới trong mơ chỉ sau 15 phút tìm kiếm trên Event Master. Nhân viên hỗ trợ rất nhiệt tình."
+                        </p>
+                        <div class="flex items-center gap-3 mt-2">
+                            <div class="size-10 rounded-full bg-cover bg-center" style='background-image: url("https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=2070&auto=format&fit=crop");'></div>
+                            <div>
+                                <p class="text-white font-bold text-sm">Nguyễn Mai Anh</p>
+                                <p class="text-white/40 text-xs">Hà Nội</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-[#2a1d35] p-6 rounded-lg border border-white/5 hover:border-primary/30 transition-all flex flex-col gap-4">
+                        <div class="flex items-center gap-1 text-yellow-500">
+                            <span class="material-symbols-outlined text-sm">star</span>
+                            <span class="material-symbols-outlined text-sm">star</span>
+                            <span class="material-symbols-outlined text-sm">star</span>
+                            <span class="material-symbols-outlined text-sm">star</span>
+                            <span class="material-symbols-outlined text-sm">star</span>
+                        </div>
+                        <p class="text-white/80 text-sm leading-relaxed flex-1">
+                            "Ứng dụng rất dễ sử dụng, giao diện đẹp. Tôi đánh giá cao tính năng lọc theo ngân sách và sức chứa. Sẽ tiếp tục ủng hộ."
+                        </p>
+                        <div class="flex items-center gap-3 mt-2">
+                            <div class="size-10 rounded-full bg-cover bg-center" style='background-image: url("https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=2070&auto=format&fit=crop");'></div>
+                            <div>
+                                <p class="text-white font-bold text-sm">Trần Văn Hoàng</p>
+                                <p class="text-white/40 text-xs">TP. HCM</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-[#2a1d35] p-6 rounded-lg border border-white/5 hover:border-primary/30 transition-all flex flex-col gap-4">
+                        <div class="flex items-center gap-1 text-yellow-500">
+                            <span class="material-symbols-outlined text-sm">star</span>
+                            <span class="material-symbols-outlined text-sm">star</span>
+                            <span class="material-symbols-outlined text-sm">star</span>
+                            <span class="material-symbols-outlined text-sm">star</span>
+                            <span class="material-symbols-outlined text-sm">star_half</span>
+                        </div>
+                        <p class="text-white/80 text-sm leading-relaxed flex-1">
+                            "Sự kiện công ty tôi đã diễn ra thành công tốt đẹp nhờ tìm được hội trường ưng ý tại đây. Cảm ơn đội ngũ Event Master!"
+                        </p>
+                        <div class="flex items-center gap-3 mt-2">
+                            <div class="size-10 rounded-full bg-cover bg-center" style='background-image: url("https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=1888&auto=format&fit=crop");'></div>
+                            <div>
+                                <p class="text-white font-bold text-sm">Lê Thu Hà</p>
+                                <p class="text-white/40 text-xs">Đà Nẵng</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="w-full px-4 md:px-10 py-12 max-w-[1440px]">
+                <div class="w-full bg-gradient-to-r from-primary to-[#8e44ef] rounded-xl p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden">
+                    <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+                    <div class="relative z-10 text-center md:text-left">
+                        <h2 class="text-white text-3xl font-black mb-2">Sẵn sàng cho sự kiện để đời?</h2>
+                        <p class="text-white/90 text-lg">Đăng ký ngay hôm nay để nhận ưu đãi lên đến 20%.</p>
+                    </div>
+                    <div class="relative z-10 flex gap-4">
+                        <a href="/Identity/Account/Register" class="px-8 h-12 flex items-center justify-center rounded-full bg-white text-primary font-bold shadow-lg hover:shadow-xl transition-all hover:scale-105">
+                            Đăng Ký Ngay
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="w-full bg-[#130c19] border-t border-[#362348] pt-16 pb-8">
+            <div class="px-4 md:px-10 max-w-[1440px] mx-auto w-full">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+                    <div class="flex flex-col gap-4">
+                        <div class="flex items-center gap-3 text-white">
+                            <div class="size-6 flex items-center justify-center bg-primary/20 rounded-full text-primary">
+                                <span class="material-symbols-outlined text-lg">celebration</span>
+                            </div>
+                            <h2 class="text-white text-lg font-bold">Event Master</h2>
+                        </div>
+                        <p class="text-white/50 text-sm leading-relaxed">
+                            Nền tảng đặt lịch sự kiện hàng đầu Việt Nam. Kết nối bạn với những không gian tuyệt vời nhất.
+                        </p>
+                        <div class="flex gap-4 mt-2">
+                            <a class="text-white/50 hover:text-white transition-colors" href="#"><span class="material-symbols-outlined">public</span></a>
+                            <a class="text-white/50 hover:text-white transition-colors" href="#"><span class="material-symbols-outlined">alternate_email</span></a>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-4">
+                        <h3 class="text-white font-bold">Khám phá</h3>
+                        <div class="flex flex-col gap-2">
+                            <a class="text-white/50 hover:text-primary transition-colors text-sm" href="#">Về chúng tôi</a>
+                            <a class="text-white/50 hover:text-primary transition-colors text-sm" href="#">Dịch vụ</a>
+                            <a class="text-white/50 hover:text-primary transition-colors text-sm" href="#">Blog sự kiện</a>
+                            <a class="text-white/50 hover:text-primary transition-colors text-sm" href="#">Liên hệ</a>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-4">
+                        <h3 class="text-white font-bold">Chính sách</h3>
+                        <div class="flex flex-col gap-2">
+                            <a class="text-white/50 hover:text-primary transition-colors text-sm" href="#">Điều khoản sử dụng</a>
+                            <a class="text-white/50 hover:text-primary transition-colors text-sm" href="#">Chính sách bảo mật</a>
+                            <a class="text-white/50 hover:text-primary transition-colors text-sm" href="#">Chính sách hoàn tiền</a>
+                            <a class="text-white/50 hover:text-primary transition-colors text-sm" href="#">Câu hỏi thường gặp</a>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-4">
+                        <h3 class="text-white font-bold">Đăng ký nhận tin</h3>
+                        <p class="text-white/50 text-sm">Nhận thông tin về các địa điểm mới và ưu đãi độc quyền.</p>
+                        <div class="flex gap-2">
+                            <input class="bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white text-sm w-full focus:ring-primary focus:border-primary" placeholder="Email của bạn" type="email" />
+                            <button class="bg-primary hover:bg-primary/90 rounded-lg px-3 flex items-center justify-center text-white transition-colors">
+                                <span class="material-symbols-outlined text-lg">send</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="border-t border-white/5 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+                    <p class="text-white/30 text-xs">© 2023 Event Master. All rights reserved.</p>
+                    <div class="flex gap-6">
+                        <span class="text-white/30 text-xs cursor-pointer hover:text-white">Privacy</span>
+                        <span class="text-white/30 text-xs cursor-pointer hover:text-white">Terms</span>
+                        <span class="text-white/30 text-xs cursor-pointer hover:text-white">Cookies</span>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>

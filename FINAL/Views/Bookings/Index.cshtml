@@ -1,0 +1,244 @@
+﻿@model IEnumerable<FINAL.Models.Event>
+@using Microsoft.AspNetCore.Identity
+@using FINAL.Models
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    ViewData["Title"] = "Đặt Sự kiện";
+    Layout = null; // Tắt Layout mặc định
+}
+
+<!DOCTYPE html>
+<html class="dark" lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>@ViewData["Title"]</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#660fbd",
+                        "primary-dark": "#4d3267",
+                        "secondary": "#ad92c9",
+                        "background-light": "#f7f6f8",
+                        "background-dark": "#1a1122",
+                        "surface-dark": "#2d1f36",
+                        "border-dark": "#362348",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"],
+                        "body": ["Noto Sans", "sans-serif"],
+                    },
+                    borderRadius: { "DEFAULT": "1rem", "lg": "1.5rem", "xl": "2rem", "2xl": "3rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a1122;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #362348;
+            border-radius: 4px;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: #4d3267;
+            }
+
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="bg-background-dark text-white font-display overflow-hidden h-screen flex">
+
+    <aside class="w-72 flex-shrink-0 border-r border-border-dark flex flex-col bg-[#1a1122] h-full transition-all duration-300 hidden lg:flex">
+        <div class="p-6 flex flex-col h-full justify-between">
+            <div class="flex flex-col gap-8">
+                <div class="flex items-center gap-4 p-2 rounded-xl hover:bg-surface-dark transition-colors cursor-pointer group">
+                    <div class="bg-center bg-no-repeat bg-cover rounded-full size-12 ring-2 ring-primary/50 group-hover:ring-primary transition-all"
+                         style='background-image: url("https://ui-avatars.com/api/?name=@User.Identity.Name&background=660fbd&color=fff");'></div>
+                    <div class="flex flex-col">
+                        <h1 class="text-white text-base font-bold leading-normal truncate w-40">@User.Identity.Name</h1>
+                        <p class="text-secondary text-xs font-normal leading-normal">Thành viên</p>
+                    </div>
+                </div>
+
+                <nav class="flex flex-col gap-2">
+                    <a asp-controller="Customer" asp-action="Index" class="flex items-center gap-4 px-4 py-3 rounded-full text-secondary hover:bg-surface-dark hover:text-white transition-all">
+                        <span class="material-symbols-outlined">dashboard</span>
+                        <span class="text-sm font-medium">Tổng quan</span>
+                    </a>
+                    <a asp-controller="Bookings" asp-action="Index" class="flex items-center gap-4 px-4 py-3 rounded-full bg-primary text-white shadow-lg shadow-primary/20">
+                        <span class="material-symbols-outlined filled">calendar_month</span>
+                        <span class="text-sm font-bold">Đặt sự kiện</span>
+                    </a>
+                    <a asp-controller="Bookings" asp-action="MyTickets" class="flex items-center gap-4 px-4 py-3 rounded-full text-secondary hover:bg-surface-dark hover:text-white transition-all">
+                        <span class="material-symbols-outlined">confirmation_number</span>
+                        <span class="text-sm font-medium">Vé của tôi</span>
+                    </a>
+                    <a asp-controller="Chat" asp-action="Index" class="flex items-center gap-4 px-4 py-3 rounded-full text-secondary hover:bg-surface-dark hover:text-white transition-all">
+                        <span class="material-symbols-outlined">chat</span>
+                        <span class="text-sm font-medium">Hỗ trợ Chat</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="flex flex-col gap-4">
+                <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post">
+                    <button type="submit" class="flex items-center gap-3 px-4 py-2 text-secondary hover:text-white transition-colors w-full">
+                        <span class="material-symbols-outlined">logout</span>
+                        <span class="text-sm font-medium">Đăng xuất</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col min-w-0 bg-background-dark relative">
+        <header class="flex items-center justify-between border-b border-border-dark px-8 py-5 bg-background-dark/95 backdrop-blur-md sticky top-0 z-20">
+            <div class="flex items-center gap-4">
+                <div class="lg:hidden">
+                    <button class="text-white"><span class="material-symbols-outlined">menu</span></button>
+                </div>
+                <div class="size-8 text-primary">
+                    <span class="material-symbols-outlined text-3xl">celebration</span>
+                </div>
+                <h2 class="text-white text-xl font-black tracking-tight">Event Master</h2>
+            </div>
+
+            <div class="flex items-center gap-6">
+                <div class="relative group hidden md:block">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-secondary group-focus-within:text-white transition-colors">
+                        <span class="material-symbols-outlined">search</span>
+                    </div>
+                    <input class="bg-surface-dark border-none rounded-full py-2.5 pl-10 pr-4 w-64 text-sm text-white placeholder-secondary focus:ring-2 focus:ring-primary focus:bg-[#362348] transition-all" placeholder="Tìm kiếm nhanh..." type="text" />
+                </div>
+                <a asp-controller="Home" asp-action="Index" class="size-10 rounded-full bg-surface-dark hover:bg-[#362348] flex items-center justify-center text-white transition-colors" title="Về trang chủ">
+                    <span class="material-symbols-outlined text-[20px]">home</span>
+                </a>
+            </div>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-8">
+            <div class="max-w-[1200px] mx-auto flex flex-col gap-8">
+
+                <div class="flex flex-col gap-2 relative">
+                    <h1 class="text-4xl font-black text-white leading-tight tracking-tight">Sự Kiện Đang Mở Bán</h1>
+                    <p class="text-secondary text-lg">Khám phá và đặt chỗ cho những trải nghiệm giải trí đẳng cấp nhất.</p>
+                    <div class="absolute right-0 top-0 hidden md:block w-32 h-32 bg-primary/20 rounded-full blur-3xl -z-10"></div>
+                </div>
+
+                <div class="bg-surface-dark rounded-2xl p-5 border border-border-dark shadow-xl">
+                    <form class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                        <div class="md:col-span-10 relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-secondary">
+                                <span class="material-symbols-outlined">search</span>
+                            </div>
+                            <input class="w-full bg-[#1a1122] border border-border-dark text-white text-sm rounded-xl focus:ring-primary focus:border-primary block pl-10 p-3 placeholder-gray-500" placeholder="Tìm tên sự kiện..." type="text" />
+                        </div>
+                        <div class="md:col-span-2">
+                            <button class="w-full h-full bg-primary hover:bg-[#7b2dc9] text-white font-bold py-3 px-4 rounded-xl transition-all shadow-lg shadow-primary/30 flex items-center justify-center gap-2" type="button">
+                                Lọc
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                    @foreach (var item in Model)
+                    {
+                        <div class="bg-surface-dark rounded-2xl overflow-hidden border border-border-dark group hover:border-primary/50 hover:shadow-2xl hover:shadow-primary/10 transition-all duration-300 flex flex-col h-full">
+
+                            <div class="relative h-56 overflow-hidden bg-[#1a1122]">
+                                @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                {
+                                // NẾU CÓ ẢNH -> Hiện ảnh làm background
+                                    <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
+                                         style="background-image: url('/images/events/@item.ImageUrl');">
+                                    </div>
+                                }
+                                else
+                                {
+                                    // NẾU KHÔNG CÓ ẢNH -> Hiện icon mặc định (như code cũ của bạn)
+                                    <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110 flex items-center justify-center">
+                                        <span class="material-symbols-outlined text-6xl text-white/10 group-hover:text-primary/20 transition-colors">image</span>
+                                    </div>
+                                }
+
+                                <div class="absolute inset-0 bg-gradient-to-t from-surface-dark to-transparent opacity-80"></div>
+
+                                <div class="absolute bottom-3 left-4 flex gap-2">
+                                    <div class="bg-white/10 backdrop-blur-md border border-white/10 rounded-lg p-2 text-center min-w-[50px]">
+                                        <span class="block text-xs font-bold text-secondary uppercase">Tháng @item.StartDate.Month</span>
+                                        <span class="block text-xl font-bold text-white leading-none">@item.StartDate.Day</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="p-5 flex-1 flex flex-col">
+                                <h3 class="text-xl font-bold text-white mb-2 line-clamp-2 group-hover:text-primary transition-colors" title="@item.Title">
+                                    @item.Title
+                                </h3>
+
+                                <div class="flex flex-col gap-2 mb-4">
+                                    <div class="flex items-center gap-2 text-gray-400 text-sm">
+                                        <span class="material-symbols-outlined text-primary text-[18px]">schedule</span>
+                                        <span>@item.StartDate.ToString("HH:mm") - @item.EndDate.ToString("HH:mm")</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-gray-400 text-sm">
+                                        <span class="material-symbols-outlined text-primary text-[18px]">location_on</span>
+                                        <span class="truncate">@item.Location</span>
+                                    </div>
+                                </div>
+
+                                <div class="mt-auto pt-4 border-t border-border-dark flex items-center justify-between">
+                                    <div>
+                                        <span class="text-xs text-secondary block">Giá vé</span>
+                                        <span class="text-lg font-bold text-white">@item.TicketPrice.ToString("N0")đ</span>
+                                    </div>
+                                    <a asp-controller="Events" asp-action="Details" asp-route-id="@item.Id"
+                                       class="bg-primary hover:bg-[#7b2dc9] text-white px-5 py-2 rounded-lg text-sm font-bold transition-all shadow-lg shadow-primary/20">
+                                        Đặt ngay
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                    @if (!Model.Any())
+                    {
+                        <div class="col-span-full text-center py-12">
+                            <span class="material-symbols-outlined text-6xl text-white/20 mb-4">event_busy</span>
+                            <p class="text-gray-400 text-lg">Hiện chưa có sự kiện nào đang mở bán.</p>
+                        </div>
+                    }
+                </div>
+
+            </div>
+        </div>
+    </main>
+</body>
+</html>

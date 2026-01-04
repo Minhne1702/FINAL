@@ -1,0 +1,324 @@
+﻿@model IEnumerable<FINAL.Models.Booking>
+@using Microsoft.AspNetCore.Identity
+@using FINAL.Models
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    ViewData["Title"] = "Vé Của Tôi";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html class="dark" lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>@ViewData["Title"]</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#660fbd",
+                        "primary-dark": "#4d3267",
+                        "secondary": "#ad92c9",
+                        "background-light": "#f7f6f8",
+                        "background-dark": "#1a1122",
+                        "surface-dark": "#2d1f36",
+                        "border-dark": "#362348",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"],
+                        "body": ["Noto Sans", "sans-serif"],
+                    },
+                    borderRadius: { "DEFAULT": "1rem", "lg": "1.5rem", "xl": "2rem", "2xl": "3rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a1122;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #362348;
+            border-radius: 4px;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: #4d3267;
+            }
+
+        .ticket-tear {
+            position: absolute;
+            top: 50%;
+            width: 24px;
+            height: 24px;
+            background-color: #1a1122;
+            border-radius: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+        }
+
+        .ticket-tear-left {
+            left: -12px;
+        }
+
+        .ticket-tear-right {
+            right: -12px;
+        }
+    </style>
+</head>
+<body class="bg-background-dark text-white font-display overflow-hidden h-screen flex">
+
+    <aside class="w-72 flex-shrink-0 border-r border-border-dark flex flex-col bg-[#1a1122] h-full transition-all duration-300 hidden lg:flex">
+        <div class="p-6 flex flex-col h-full justify-between">
+            <div class="flex flex-col gap-8">
+                <div class="flex items-center gap-4 p-2 rounded-xl hover:bg-surface-dark transition-colors cursor-pointer group">
+                    <div class="bg-center bg-no-repeat bg-cover rounded-full size-12 ring-2 ring-primary/50 group-hover:ring-primary transition-all"
+                         style='background-image: url("https://ui-avatars.com/api/?name=@User.Identity.Name&background=660fbd&color=fff");'></div>
+                    <div class="flex flex-col">
+                        <h1 class="text-white text-base font-bold leading-normal truncate w-40">@User.Identity.Name</h1>
+                        <p class="text-secondary text-xs font-normal leading-normal">Thành viên</p>
+                    </div>
+                </div>
+
+                <nav class="flex flex-col gap-2">
+                    <a asp-controller="Customer" asp-action="Index" class="flex items-center gap-4 px-4 py-3 rounded-full text-secondary hover:bg-surface-dark hover:text-white transition-all">
+                        <span class="material-symbols-outlined">dashboard</span>
+                        <span class="text-sm font-medium">Tổng quan</span>
+                    </a>
+                    <a asp-controller="Bookings" asp-action="Index" class="flex items-center gap-4 px-4 py-3 rounded-full text-secondary hover:bg-surface-dark hover:text-white transition-all">
+                        <span class="material-symbols-outlined">calendar_month</span>
+                        <span class="text-sm font-medium">Đặt sự kiện</span>
+                    </a>
+                    <a asp-controller="Bookings" asp-action="MyTickets" class="flex items-center gap-4 px-4 py-3 rounded-full bg-primary text-white shadow-lg shadow-primary/20">
+                        <span class="material-symbols-outlined filled">confirmation_number</span>
+                        <span class="text-sm font-bold">Vé của tôi</span>
+                    </a>
+                    <a asp-controller="Chat" asp-action="Index" class="flex items-center gap-4 px-4 py-3 rounded-full text-secondary hover:bg-surface-dark hover:text-white transition-all">
+                        <span class="material-symbols-outlined">chat</span>
+                        <span class="text-sm font-medium">Hỗ trợ Chat</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="flex flex-col gap-4">
+                <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post">
+                    <button type="submit" class="flex items-center gap-3 px-4 py-2 text-secondary hover:text-white transition-colors w-full">
+                        <span class="material-symbols-outlined">logout</span>
+                        <span class="text-sm font-medium">Đăng xuất</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col min-w-0 bg-background-dark relative">
+        <header class="flex items-center justify-between border-b border-border-dark px-8 py-5 bg-background-dark/95 backdrop-blur-md sticky top-0 z-20">
+            <div class="flex items-center gap-4">
+                <div class="lg:hidden">
+                    <button class="text-white"><span class="material-symbols-outlined">menu</span></button>
+                </div>
+                <div class="size-8 text-primary">
+                    <span class="material-symbols-outlined text-3xl">celebration</span>
+                </div>
+                <h2 class="text-white text-xl font-black tracking-tight">Event Master</h2>
+            </div>
+
+            <div class="flex items-center gap-6">
+                <div class="relative group hidden md:block">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-secondary group-focus-within:text-white transition-colors">
+                        <span class="material-symbols-outlined">search</span>
+                    </div>
+                    <input class="bg-surface-dark border-none rounded-full py-2.5 pl-10 pr-4 w-64 text-sm text-white placeholder-secondary focus:ring-2 focus:ring-primary focus:bg-[#362348] transition-all" placeholder="Tìm kiếm vé..." type="text" />
+                </div>
+                <a asp-controller="Home" asp-action="Index" class="size-10 rounded-full bg-surface-dark hover:bg-[#362348] flex items-center justify-center text-white transition-colors" title="Về trang chủ">
+                    <span class="material-symbols-outlined text-[20px]">home</span>
+                </a>
+            </div>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-8 relative">
+            <div class="max-w-[1000px] mx-auto flex flex-col gap-8">
+                <div class="flex flex-col gap-2 relative">
+                    <h1 class="text-4xl font-black text-white leading-tight tracking-tight">Kho Vé Của Tôi</h1>
+                    <p class="text-secondary text-lg">Quản lý tất cả vé sự kiện bạn đã đặt.</p>
+                    <div class="absolute right-0 top-0 hidden md:block w-32 h-32 bg-primary/20 rounded-full blur-3xl -z-10"></div>
+                </div>
+
+                @if (TempData["Success"] != null)
+                {
+                    <div class="bg-green-500/10 border border-green-500/20 text-green-400 px-4 py-3 rounded-xl flex items-center gap-3">
+                        <span class="material-symbols-outlined">check_circle</span>
+                        <span>@TempData["Success"]</span>
+                    </div>
+                }
+
+                <div class="flex flex-col gap-6">
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <div class="bg-surface-dark rounded-2xl border border-border-dark overflow-hidden relative flex flex-col md:flex-row hover:border-primary/50 transition-all duration-300 group">
+                                <div class="md:w-1/3 relative min-h-[150px] md:min-h-0 bg-[#1a1122]">
+                                    <div class="absolute inset-0 bg-cover bg-center opacity-60 group-hover:opacity-100 transition-opacity"
+                                         style="background-image: url('@(!string.IsNullOrEmpty(item.Event?.ImageUrl) ? "/images/events/" + item.Event.ImageUrl : "https://images.unsplash.com/photo-1492684223066-81342ee5ff30")');"></div>
+                                    <div class="absolute inset-0 bg-gradient-to-r from-surface-dark/90 to-transparent md:bg-gradient-to-t"></div>
+                                    <div class="absolute bottom-4 left-4 right-4">
+                                        <span class="text-xs font-bold text-primary uppercase tracking-wider mb-1 block">Sự kiện</span>
+                                        <h3 class="text-xl font-bold text-white leading-tight">@item.Event?.Title</h3>
+                                        <p class="text-sm text-gray-300 flex items-center gap-1 mt-1">
+                                            <span class="material-symbols-outlined text-[16px]">location_on</span> @item.Event?.Location
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="hidden md:block w-[1px] bg-border-dark relative">
+                                    <div class="ticket-tear ticket-tear-left top-0 mt-[-12px]"></div>
+                                    <div class="ticket-tear ticket-tear-left bottom-0 mb-[-12px]"></div>
+                                    <div class="absolute top-4 bottom-4 left-[-1px] border-l-2 border-dashed border-[#1a1122]"></div>
+                                </div>
+
+                                <div class="flex-1 p-6 flex flex-col justify-between">
+                                    <div class="flex justify-between items-start mb-4">
+                                        <div>
+                                            <span class="text-xs text-secondary uppercase font-bold block mb-1">Mã Vé</span>
+                                            <span class="text-2xl font-mono font-bold text-white tracking-widest">#@item.Id</span>
+                                        </div>
+                                        <span class="px-3 py-1 rounded-full text-xs font-bold uppercase @(item.Status == "Paid" ? "bg-green-500/20 text-green-400" : "bg-yellow-500/20 text-yellow-400")">@item.Status</span>
+                                    </div>
+
+                                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                                        <div><span class="text-xs text-secondary block mb-1">Ngày mua</span><span class="text-sm font-bold text-white">@item.BookingDate.ToString("dd/MM/yyyy")</span></div>
+                                        <div><span class="text-xs text-secondary block mb-1">Số lượng</span><span class="text-sm font-bold text-white">@item.Quantity vé</span></div>
+                                        <div><span class="text-xs text-secondary block mb-1">Tổng tiền</span><span class="text-sm font-bold text-primary">@item.TotalPrice.ToString("N0")đ</span></div>
+                                    </div>
+
+                                    <div class="flex justify-between items-center pt-4 border-t border-border-dark">
+                                        <div class="flex items-center gap-2 text-xs text-gray-400">
+                                            <span class="material-symbols-outlined text-[16px]">payments</span> <span>Thanh toán: <b>@item.PaymentMethod</b></span>
+                                        </div>
+                                        <button onclick="downloadTicket('@item.Id', '@item.Event?.Title')" class="flex items-center gap-2 text-sm font-bold text-white hover:text-primary transition-colors bg-white/10 px-4 py-2 rounded-lg">
+                                            <span class="material-symbols-outlined text-[18px]">image</span> Tải ảnh vé
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="ticket-hidden-@item.Id" style="position: fixed; top: 0; left: -9999px; width: 800px; height: 350px; background: #1a1122; display: flex; font-family: 'Manrope', sans-serif; overflow: hidden; border: 1px solid #660fbd;">
+
+                                <div style="width: 300px; height: 100%; position: relative;">
+                                    <div style="width: 100%; height: 100%; background-image: url('@(!string.IsNullOrEmpty(item.Event?.ImageUrl) ? "/images/events/" + item.Event.ImageUrl : "https://images.unsplash.com/photo-1492684223066-81342ee5ff30")'); background-size: cover; background-position: center;"></div>
+                                    <div style="position: absolute; inset: 0; background: rgba(0,0,0,0.4);"></div>
+                                    <div style="position: absolute; bottom: 20px; left: 20px; right: 20px; color: white;">
+                                        <h2 style="font-size: 22px; font-weight: 800; text-transform: uppercase; line-height: 1.2; margin-bottom: 8px; text-shadow: 0 2px 4px rgba(0,0,0,0.5);">@item.Event?.Title</h2>
+                                        <p style="font-size: 13px; opacity: 0.9; display: flex; align-items: center; gap: 5px;">📍 @item.Event?.Location</p>
+                                    </div>
+                                </div>
+
+                                <div style="flex: 1; padding: 25px; background: #2d1f36; position: relative; border-left: 2px dashed #555; display: flex; flex-direction: column; justify-content: space-between;">
+                                    <div style="position: absolute; top: -15px; left: -15px; width: 30px; height: 30px; background: #1a1122; border-radius: 50%;"></div>
+                                    <div style="position: absolute; bottom: -15px; left: -15px; width: 30px; height: 30px; background: #1a1122; border-radius: 50%;"></div>
+
+                                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                                        <div>
+                                            <p style="color: #ad92c9; font-size: 12px; font-weight: 700; letter-spacing: 2px; margin-bottom: 5px;">E-TICKET</p>
+                                            <h1 style="color: #660fbd; font-size: 32px; font-weight: 800; font-family: monospace; margin: 0;">#@item.Id</h1>
+                                        </div>
+                                        <div style="text-align: right;">
+                                            <span style="
+                                                display: inline-block;
+                                                height: 34px;
+                                                line-height: 34px;
+                                                background: rgba(16, 185, 129, 0.2);
+                                                color: #34d399;
+                                                padding: 0 20px;
+                                                border-radius: 17px;
+                                                font-size: 13px;
+                                                font-weight: 800;
+                                                text-transform: uppercase;
+                                                text-align: center;
+                                                vertical-align: middle;
+                                                    ">@item.Status</span>
+                                        </div>
+                                    </div>
+
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; color: white; margin-top: 10px;">
+                                        <div>
+                                            <p style="color: #ad92c9; font-size: 10px; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px;">Ngày Đặt</p>
+                                            <p style="font-weight: 700; font-size: 15px;">@item.BookingDate.ToString("dd/MM/yyyy HH:mm")</p>
+                                        </div>
+                                        <div>
+                                            <p style="color: #ad92c9; font-size: 10px; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px;">Số Lượng</p>
+                                            <p style="font-weight: 700; font-size: 15px;">@item.Quantity vé</p>
+                                        </div>
+                                        <div>
+                                            <p style="color: #ad92c9; font-size: 10px; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px;">Tổng Tiền</p>
+                                            <p style="font-weight: 800; font-size: 18px; color: #d946ef;">@item.TotalPrice.ToString("N0") VNĐ</p>
+                                        </div>
+                                        <div>
+                                            <p style="color: #ad92c9; font-size: 10px; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px;">Thanh Toán</p>
+                                            <p style="font-weight: 700; font-size: 16px; color: #ffffff; text-transform: uppercase;">@item.PaymentMethod</p>
+                                        </div>
+                                    </div>
+
+                                    <div style="display: flex; align-items: center; gap: 15px; margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.1);">
+                                        <div style="background: white; padding: 5px; border-radius: 8px;">
+                                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=80x80&data=Ticket-@item.Id-@item.TotalPrice" style="width: 70px; height: 70px;" />
+                                        </div>
+                                        <div style="font-size: 10px; color: #aaa; line-height: 1.4;">
+                                            <p>Quét mã này tại cổng soát vé.</p>
+                                            <p>Vui lòng đến trước 30 phút.</p>
+                                            <p style="color: #660fbd; font-weight: 800; margin-top: 4px; font-size: 11px;">EVENT MASTER</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-20 bg-surface-dark rounded-2xl border border-border-dark border-dashed">
+                            <h3 class="text-xl font-bold text-white mb-2">Chưa có vé nào</h3>
+                            <a asp-action="Index" class="bg-primary hover:bg-primary-dark text-white px-6 py-3 rounded-xl font-bold transition-all shadow-lg shadow-primary/20 mt-4 inline-block">Khám phá sự kiện ngay</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function downloadTicket(ticketId, eventTitle) {
+            var ticketElement = document.getElementById('ticket-hidden-' + ticketId);
+            html2canvas(ticketElement, {
+                scale: 2,
+                backgroundColor: "#1a1122",
+                useCORS: true,
+                logging: false
+            }).then(canvas => {
+                var link = document.createElement('a');
+                link.download = 'Ve_' + (eventTitle ? eventTitle.replace(/\s+/g, '_') : 'SuKien') + '_' + ticketId + '.png';
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+            });
+        }
+    </script>
+</body>
+</html>

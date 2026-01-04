@@ -1,0 +1,219 @@
+﻿@model IEnumerable<FINAL.Models.Booking>
+
+@{
+    ViewData["Title"] = "Danh sách Khách hàng - Event Master";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html class="dark" lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>@ViewData["Title"]</title>
+
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#660fbd", "primary-hover": "#540b9c", "secondary-accent": "#d946ef",
+                        "background-light": "#f7f6f8", "background-dark": "#130b1b",
+                        "surface-dark": "#1e1629", "surface-highlight": "#2d213f", "text-secondary": "#ad92c9",
+                    },
+                    fontFamily: { "display": ["Manrope", "sans-serif"], "body": ["Noto Sans", "sans-serif"] },
+                },
+            },
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #362348;
+            border-radius: 4px;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: #660fbd;
+            }
+
+        .glass-panel {
+            background: rgba(45, 33, 63, 0.4);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white font-display overflow-hidden h-screen flex flex-col">
+
+    <header class="h-20 flex items-center justify-between px-6 lg:px-20 border-b border-[#362348]/30 bg-background-dark/80 backdrop-blur-md z-10 shrink-0">
+        <div class="flex items-center gap-4">
+            <a href="/Manager" class="p-2 rounded-full hover:bg-white/10 text-white transition-colors" title="Về Dashboard">
+                <span class="material-symbols-outlined">arrow_back</span>
+            </a>
+            <div class="flex items-center gap-3">
+                <div class="size-8 text-primary flex-shrink-0">
+                    <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M47.2426 24L24 47.2426L0.757355 24L24 0.757355L47.2426 24ZM12.2426 21H35.7574L24 9.24264L12.2426 21Z" fill="currentColor" fill-rule="evenodd"></path></svg>
+                </div>
+                <h2 class="text-xl font-bold text-white tracking-tight">
+                    Event <span class="text-secondary-accent font-normal">Master</span> <span class="text-secondary-accent font-normal">Customers</span>
+                </h2>
+            </div>
+        </div>
+        <div class="flex items-center gap-3 pl-4 border-l border-white/10">
+            <div class="text-right hidden md:block">
+                <div class="text-sm font-bold text-white">@User.Identity.Name</div>
+                <div class="text-xs text-text-secondary">Quản lý</div>
+            </div>
+            <div class="bg-center bg-no-repeat bg-cover rounded-full size-10 shrink-0 border border-white/20" style='background-image: url("https://ui-avatars.com/api/?name=@User.Identity.Name&background=660fbd&color=fff");'></div>
+        </div>
+    </header>
+
+    <main class="flex-1 flex flex-col overflow-hidden relative bg-background-dark w-full">
+        <div class="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] bg-primary/20 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute bottom-[-10%] left-[-10%] w-[500px] h-[500px] bg-secondary-accent/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <div class="flex-1 overflow-y-auto p-6 lg:p-10 z-10 scroll-smooth">
+            <div class="max-w-7xl mx-auto w-full">
+
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+                    <div>
+                        <h1 class="text-3xl font-extrabold text-white tracking-tight mb-2">Danh sách <span class="text-secondary-accent">Khách hàng</span></h1>
+                        <p class="text-text-secondary text-sm">Quản lý thông tin đặt vé và lịch sử giao dịch.</p>
+                    </div>
+
+                    <div class="relative group w-full md:w-72">
+                        <span class="material-symbols-outlined absolute left-4 top-3 text-text-secondary group-focus-within:text-primary transition-colors">search</span>
+                        <input id="searchInput" onkeyup="searchTable()" class="w-full bg-surface-highlight/50 border border-white/5 focus:border-primary/50 rounded-2xl py-3 pl-12 pr-4 text-white focus:ring-0 placeholder-text-secondary/60 transition-all shadow-lg" placeholder="Tìm tên khách hoặc sự kiện..." type="text" />
+                    </div>
+                </div>
+
+                <div class="glass-panel rounded-3xl overflow-hidden border border-white/10 shadow-2xl">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left" id="customerTable">
+                            <thead class="bg-white/5 text-text-secondary text-xs uppercase font-bold tracking-wider">
+                                <tr>
+                                    <th class="px-6 py-4">Ngày Mua</th>
+                                    <th class="px-6 py-4">Khách hàng</th>
+                                    <th class="px-6 py-4">Sự kiện</th>
+                                    <th class="px-6 py-4 text-center">Số lượng</th>
+                                    <th class="px-6 py-4 text-right">Thành tiền</th>
+                                    <th class="px-6 py-4 text-center">Thanh toán</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/5 text-sm text-gray-300">
+                                @foreach (var item in Model)
+                                {
+                                    <tr class="hover:bg-white/5 transition-colors group">
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="flex items-center gap-2 text-text-secondary">
+                                                <span class="material-symbols-outlined text-sm">calendar_month</span>
+                                                @item.BookingDate.ToString("dd/MM/yyyy")
+                                                <span class="text-[10px] opacity-60">@item.BookingDate.ToString("HH:mm")</span>
+                                            </div>
+                                        </td>
+
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center gap-3">
+                                                <div class="size-9 rounded-full bg-surface-highlight flex items-center justify-center text-primary font-bold border border-white/10">
+                                                    @(item.Customer?.UserName?.Substring(0, 1).ToUpper() ?? "U")
+                                                </div>
+                                                <div>
+                                                    <div class="font-bold text-white group-hover:text-secondary-accent transition-colors">@(item.Customer?.UserName ?? "Ẩn danh")</div>
+                                                    <div class="text-xs text-text-secondary">@(item.Customer?.Email ?? "Không có email")</div>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td class="px-6 py-4">
+                                            <span class="font-medium text-white">@(item.Event?.Title ?? "Sự kiện đã xóa")</span>
+                                        </td>
+
+                                        <td class="px-6 py-4 text-center">
+                                            <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-surface-highlight border border-white/10 text-white font-bold text-xs">
+                                                @item.Quantity
+                                            </span>
+                                        </td>
+
+                                        <td class="px-6 py-4 text-right">
+                                            <span class="font-bold text-[#0bda73]">@item.TotalPrice.ToString("#,##0") đ</span>
+                                        </td>
+
+                                        <td class="px-6 py-4 text-center">
+                                            @if (item.PaymentMethod == "PayPal")
+                                            {
+                                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20 text-[10px] font-bold uppercase tracking-wider">
+                                                    <span class="size-1.5 rounded-full bg-blue-500 animate-pulse"></span> PayPal
+                                                </span>
+                                            }
+                                            else if (item.PaymentMethod == "MomoQR")
+                                            {
+                                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-pink-500/10 text-pink-400 border border-pink-500/20 text-[10px] font-bold uppercase tracking-wider">
+                                                    <span class="size-1.5 rounded-full bg-pink-500"></span> Thanh toán QR
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/10 text-gray-300 border border-white/20 text-[10px] font-bold uppercase tracking-wider">
+                                                    <span class="size-1.5 rounded-full bg-gray-400"></span> Tiền mặt
+                                                </span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    @if (!Model.Any())
+                    {
+                        <div class="flex flex-col items-center justify-center py-16 text-text-secondary opacity-60">
+                            <span class="material-symbols-outlined text-6xl mb-2">receipt_long</span>
+                            <p>Chưa có giao dịch nào phát sinh.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function searchTable() {
+            var input = document.getElementById("searchInput");
+            var filter = input.value.toUpperCase();
+            var table = document.getElementById("customerTable");
+            var tr = table.getElementsByTagName("tr");
+
+            for (var i = 1; i < tr.length; i++) {
+                // Cột Khách hàng (index 1) và Cột Sự kiện (index 2)
+                var tdName = tr[i].getElementsByTagName("td")[1];
+                var tdEvent = tr[i].getElementsByTagName("td")[2];
+
+                if (tdName || tdEvent) {
+                    var txtName = tdName.textContent || tdName.innerText;
+                    var txtEvent = tdEvent.textContent || tdEvent.innerText;
+
+                    if (txtName.toUpperCase().indexOf(filter) > -1 || txtEvent.toUpperCase().indexOf(filter) > -1) {
+                        tr[i].style.display = "";
+                    } else {
+                        tr[i].style.display = "none";
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>

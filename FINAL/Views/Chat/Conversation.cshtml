@@ -1,0 +1,282 @@
+﻿@model IEnumerable<FINAL.Models.ChatMessage>
+
+@{
+    ViewData["Title"] = "Chat với khách hàng";
+    Layout = null;
+    var customerId = ViewBag.CustomerId as string;
+    var currentManagerId = ViewBag.CurrentUserId as string;
+    var customerName = ViewBag.CustomerName as string;
+    var customerAvatar = $"https://ui-avatars.com/api/?name={customerName}&background=random&color=fff";
+}
+
+<!DOCTYPE html>
+<html class="dark" lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>@ViewData["Title"]</title>
+
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.1/signalr.js"></script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#660fbd", "primary-hover": "#540b9c", "secondary-accent": "#d946ef",
+                        "background-light": "#f7f6f8", "background-dark": "#130b1b",
+                        "surface-dark": "#1e1629", "surface-highlight": "#2d213f", "text-secondary": "#ad92c9",
+                    },
+                    fontFamily: { "display": ["Manrope", "sans-serif"], "body": ["Noto Sans", "sans-serif"] },
+                },
+            },
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #130b1b;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #362348;
+            border-radius: 4px;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: #660fbd;
+            }
+
+        .glass-panel {
+            background: rgba(45, 33, 63, 0.4);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Chat Bubbles */
+        .bubble-me {
+            background: linear-gradient(135deg, #660fbd 0%, #d946ef 100%);
+            border-radius: 1.2rem 1.2rem 0 1.2rem;
+            box-shadow: 0 4px 15px rgba(102, 15, 189, 0.3);
+        }
+
+        .bubble-customer {
+            background: #2d213f;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1.2rem 1.2rem 1.2rem 0;
+        }
+
+        /* Input Style (Chuẩn bạn yêu cầu) */
+        input[type="text"] {
+            background-color: #130b1b !important;
+            border: 1px solid rgba(255, 255, 255, 0.5) !important;
+            color: #ffffff !important;
+            border-radius: 0.75rem;
+            transition: all 0.2s ease;
+        }
+
+        input:focus {
+            border-color: #d946ef !important;
+            outline: none;
+            box-shadow: 0 0 0 1px #d946ef;
+            background-color: #1a1125 !important;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white font-display overflow-hidden h-screen flex flex-col">
+
+    <header class="h-20 flex items-center justify-between px-6 lg:px-10 border-b border-[#362348]/30 bg-background-dark/90 backdrop-blur-md z-20 shrink-0">
+        <div class="flex items-center gap-4">
+            <a asp-action="Manager" class="p-2 rounded-full hover:bg-white/10 text-white transition-colors group" title="Kết thúc chat">
+                <span class="material-symbols-outlined text-text-secondary group-hover:text-white">arrow_back</span>
+            </a>
+
+            <div class="flex items-center gap-3">
+                <div class="relative">
+                    <div class="size-10 rounded-full bg-cover bg-center border border-white/20" style='background-image: url("@customerAvatar");'></div>
+                    <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 border-2 border-background-dark rounded-full"></span>
+                </div>
+                <div>
+                    <h2 class="text-lg font-bold text-white tracking-tight leading-tight">@customerName</h2>
+                    <p class="text-xs text-text-secondary flex items-center gap-1">
+                        <span class="size-1.5 rounded-full bg-green-500 animate-pulse"></span> Đang trực tuyến
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3 pl-4 border-l border-white/10">
+            <div class="text-right hidden md:block">
+                <div class="text-sm font-bold text-white">@User.Identity.Name</div>
+                <div class="text-xs text-text-secondary">Quản trị viên</div>
+            </div>
+            <div class="bg-center bg-no-repeat bg-cover rounded-full size-10 shrink-0 border border-white/20" style='background-image: url("https://ui-avatars.com/api/?name=@User.Identity.Name&background=660fbd&color=fff");'></div>
+        </div>
+    </header>
+
+    <main class="flex-1 flex flex-col overflow-hidden relative w-full bg-background-dark">
+        <div class="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] bg-primary/10 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute bottom-[-10%] left-[-10%] w-[500px] h-[500px] bg-secondary-accent/5 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <div class="flex-1 overflow-y-auto p-6 lg:p-8 space-y-6 scroll-smooth z-10" id="messagesList">
+
+            <div class="flex justify-center mb-6">
+                <span class="px-4 py-1.5 rounded-full bg-surface-highlight/50 text-xs font-medium text-text-secondary border border-white/5 backdrop-blur-sm">
+                    Bắt đầu cuộc trò chuyện với @customerName
+                </span>
+            </div>
+
+            @foreach (var msg in Model)
+            {
+                var isMe = msg.SenderId == currentManagerId;
+
+                <div class="flex gap-3 max-w-3xl w-full @(isMe ? "ml-auto flex-row-reverse" : "") group message-item">
+                    <div class="flex-shrink-0 size-8 rounded-full border border-white/10 mt-auto overflow-hidden @(isMe ? "hidden" : "block")">
+                        <div class="w-full h-full bg-cover bg-center" style='background-image: url("@customerAvatar");'></div>
+                    </div>
+
+                    <div class="flex flex-col gap-1 @(isMe ? "items-end" : "items-start") max-w-[80%]">
+                        <div class="p-4 text-sm text-white leading-relaxed shadow-md @(isMe ? "bubble-me" : "bubble-customer")">
+                            @msg.Message
+                        </div>
+                        <span class="text-[10px] text-text-secondary/60 px-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                            @msg.Timestamp.ToString("HH:mm")
+                        </span>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="p-4 lg:p-6 bg-surface-dark border-t border-[#362348]/50 z-20">
+            <div class="max-w-4xl mx-auto w-full relative">
+                <form class="flex items-center gap-3">
+                    <button type="button" class="p-3 text-text-secondary hover:text-white hover:bg-white/10 rounded-full transition-colors" title="Đính kèm ảnh">
+                        <span class="material-symbols-outlined">attach_file</span>
+                    </button>
+
+                    <div class="flex-1 relative">
+                        <input type="text" id="msgInput" class="w-full py-3.5 pl-5 pr-12 text-sm shadow-inner" placeholder="Nhập tin nhắn..." autocomplete="off">
+                        <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-primary transition-colors">
+                            <span class="material-symbols-outlined text-[20px]">sentiment_satisfied</span>
+                        </button>
+                    </div>
+
+                    <button id="btnSend" type="submit" class="p-3.5 bg-primary hover:bg-primary-hover text-white rounded-xl transition-all shadow-lg shadow-primary/20 hover:shadow-primary/40 hover:-translate-y-0.5 active:translate-y-0 flex-shrink-0">
+                        <span class="material-symbols-outlined" style="font-size: 22px;">send</span>
+                    </button>
+                </form>
+                <div class="text-center mt-2">
+                    <p class="text-[10px] text-text-secondary/40">Nhấn Enter để gửi tin nhắn</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- 1. SETUP SIGNALR ---
+        var connection = new signalR.HubConnectionBuilder().withUrl("/chatHub").build();
+
+        var currentManagerName = "@User.Identity.Name";
+        var currentManagerId = "@currentManagerId";
+        var targetCustomerId = "@customerId";
+        var customerAvatar = "@customerAvatar";
+
+        // --- 2. NHẬN TIN NHẮN ---
+        connection.on("ReceiveMessage", function (user, message, senderId) {
+            // Nếu tin nhắn do chính mình gửi (đã xử lý ở client rồi) thì bỏ qua
+            if (senderId === currentManagerId) return;
+
+            // Chỉ hiện nếu đúng là khách hàng này đang nhắn
+            if (senderId === targetCustomerId) {
+                var html = `
+                    <div class="flex gap-3 max-w-3xl w-full group message-item">
+                        <div class="flex-shrink-0 size-8 rounded-full border border-white/10 mt-auto overflow-hidden block">
+                            <div class="w-full h-full bg-cover bg-center" style='background-image: url("${customerAvatar}");'></div>
+                        </div>
+                        <div class="flex flex-col gap-1 items-start max-w-[80%]">
+                            <div class="p-4 text-sm text-white leading-relaxed shadow-md bubble-customer">
+                                ${message}
+                            </div>
+                            <span class="text-[10px] text-text-secondary/60 px-1 opacity-0 group-hover:opacity-100 transition-opacity">Vừa xong</span>
+                        </div>
+                    </div>`;
+
+                document.getElementById("messagesList").insertAdjacentHTML('beforeend', html);
+                scrollToBottom();
+            }
+        });
+
+        connection.start().catch(err => console.error(err));
+
+        // --- 3. GỬI TIN NHẮN ---
+        document.getElementById("btnSend").addEventListener("click", function (event) {
+            event.preventDefault(); // Chặn submit form mặc định
+            sendMessage();
+        });
+
+        // Xử lý phím Enter
+        document.getElementById("msgInput").addEventListener("keypress", function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        function sendMessage() {
+            var input = document.getElementById("msgInput");
+            var msg = input.value;
+            if (!msg || !msg.trim()) return;
+
+            // Render tin nhắn của mình ngay lập tức
+            var html = `
+                <div class="flex gap-3 max-w-3xl w-full ml-auto flex-row-reverse group message-item">
+                    <div class="flex flex-col gap-1 items-end max-w-[80%]">
+                        <div class="p-4 text-sm text-white leading-relaxed shadow-md bubble-me">
+                            ${msg}
+                        </div>
+                        <span class="text-[10px] text-text-secondary/60 px-1">Đang gửi...</span>
+                    </div>
+                </div>`;
+
+            var box = document.getElementById("messagesList");
+            box.insertAdjacentHTML('beforeend', html);
+            scrollToBottom();
+            input.value = ""; // Xóa ô nhập
+
+            // Cập nhật trạng thái "Đã gửi" sau khi API gọi xong (Giả lập visual feedback)
+            var lastMsgStatus = box.lastElementChild.querySelector('span');
+
+            // Gọi API Lưu Database
+            fetch('/Chat/SendMessage', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ Message: msg, ReceiverId: targetCustomerId })
+            }).then(() => {
+                if(lastMsgStatus) lastMsgStatus.innerText = "Đã gửi";
+            });
+
+            // Gửi qua SignalR
+            connection.invoke("SendMessage", currentManagerName, msg, targetCustomerId, currentManagerId)
+                .catch(err => console.error(err));
+        }
+
+        // --- 4. UTILS ---
+        function scrollToBottom() {
+            var box = document.getElementById("messagesList");
+            box.scrollTop = box.scrollHeight;
+        }
+
+        // Auto scroll khi trang load
+        window.onload = scrollToBottom;
+    </script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+﻿@model IEnumerable<FINAL.Models.Location>
+
+@{
+    ViewData["Title"] = "Quản lý Địa điểm - Event Master";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html class="dark" lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>@ViewData["Title"]</title>
+
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#660fbd", "primary-hover": "#540b9c", "secondary-accent": "#d946ef",
+                        "background-light": "#f7f6f8", "background-dark": "#130b1b",
+                        "surface-dark": "#1e1629", "surface-highlight": "#2d213f", "text-secondary": "#ad92c9",
+                    },
+                    fontFamily: { "display": ["Manrope", "sans-serif"], "body": ["Noto Sans", "sans-serif"] },
+                },
+            },
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #362348;
+            border-radius: 4px;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: #660fbd;
+            }
+
+        .glass-panel {
+            background: rgba(45, 33, 63, 0.4);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #ffffff 0%, #d946ef 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* CSS chỉnh màu cho SweetAlert hợp Dark Mode */
+        div:where(.swal2-container) div:where(.swal2-popup) {
+            background: #1e1629 !important;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #fff !important;
+            border-radius: 1.5rem !important;
+        }
+
+        div:where(.swal2-container) .swal2-title {
+            color: #fff !important;
+        }
+
+        div:where(.swal2-container) .swal2-html-container {
+            color: #ad92c9 !important;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white font-display overflow-hidden h-screen flex flex-col">
+
+    <header class="h-20 flex items-center justify-between px-6 lg:px-20 border-b border-[#362348]/30 bg-background-dark/80 backdrop-blur-md z-10 shrink-0">
+        <div class="flex items-center gap-4">
+            <a asp-controller="Admin" asp-action="Index" class="p-2 rounded-full hover:bg-white/10 text-white transition-colors" title="Về Dashboard">
+                <span class="material-symbols-outlined">arrow_back</span>
+            </a>
+            <div class="flex items-center gap-3">
+                <div class="size-8 text-primary flex-shrink-0">
+                    <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M47.2426 24L24 47.2426L0.757355 24L24 0.757355L47.2426 24ZM12.2426 21H35.7574L24 9.24264L12.2426 21Z" fill="currentColor" fill-rule="evenodd"></path></svg>
+                </div>
+                <h2 class="text-xl font-bold text-white tracking-tight">
+                    Event <span class="text-secondary-accent font-normal">Master</span> <span class="text-red-500 font-normal">Locations</span>
+                </h2>
+            </div>
+        </div>
+        <div class="flex items-center gap-3 pl-4 border-l border-white/10">
+            <div class="text-right hidden md:block">
+                <div class="text-sm font-bold text-white">@User.Identity.Name</div>
+                <div class="text-xs text-red-400">Administrator</div>
+            </div>
+            <div class="bg-center bg-no-repeat bg-cover rounded-full size-10 shrink-0 border border-white/20" style='background-image: url("https://ui-avatars.com/api/?name=@User.Identity.Name&background=ef4444&color=fff");'></div>
+        </div>
+    </header>
+
+    <main class="flex-1 flex flex-col overflow-hidden relative bg-background-dark w-full">
+        <div class="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] bg-primary/10 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute bottom-[-10%] left-[-10%] w-[500px] h-[500px] bg-green-500/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <div class="flex-1 overflow-y-auto p-6 lg:p-10 z-10 scroll-smooth">
+            <div class="max-w-6xl mx-auto w-full">
+
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+                    <div>
+                        <h1 class="text-3xl font-extrabold text-white tracking-tight mb-2">Quản lý <span class="gradient-text">Địa điểm</span></h1>
+                        <p class="text-text-secondary text-sm">Thêm, sửa, xóa và cập nhật giá thuê các khu vực tổ chức.</p>
+                    </div>
+
+                    <div class="flex gap-3">
+                        <div class="relative group">
+                            <span class="material-symbols-outlined absolute left-3 top-2.5 text-text-secondary group-focus-within:text-primary transition-colors">search</span>
+                            <input id="searchInput" onkeyup="searchTable()" class="w-full md:w-64 bg-surface-highlight/50 border border-white/5 focus:border-primary/50 rounded-xl py-2.5 pl-10 pr-4 text-white focus:ring-0 placeholder-text-secondary/60 transition-all text-sm" placeholder="Tìm địa điểm..." type="text" />
+                        </div>
+
+                        <a asp-action="Create" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white font-bold text-sm shadow-lg shadow-primary/30 transition-all hover:-translate-y-0.5">
+                            <span class="material-symbols-outlined text-lg">add_location_alt</span>
+                            Thêm mới
+                        </a>
+                    </div>
+                </div>
+
+                @if (TempData["Success"] != null)
+                {
+                    <div class="mb-6 px-4 py-3 rounded-xl bg-green-500/10 border border-green-500/20 text-green-400 text-sm font-bold flex items-center gap-2 animate-pulse">
+                        <span class="material-symbols-outlined text-lg">check_circle</span>
+                        @TempData["Success"]
+                    </div>
+                }
+
+                <div class="glass-panel rounded-3xl overflow-hidden border border-white/10 shadow-2xl">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left" id="locationTable">
+                            <thead class="bg-white/5 text-text-secondary text-xs uppercase font-bold tracking-wider">
+                                <tr>
+                                    <th class="px-6 py-4">Tên địa điểm</th>
+                                    <th class="px-6 py-4 text-center">Loại hình</th>
+                                    <th class="px-6 py-4 text-right">Giá thuê (VNĐ/Ngày)</th>
+                                    <th class="px-6 py-4 text-center">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/5 text-sm text-gray-300">
+                                @foreach (var item in Model)
+                                {
+                                    <tr class="hover:bg-white/5 transition-colors group">
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center gap-3">
+                                                <div class="size-10 rounded-xl bg-surface-highlight flex items-center justify-center text-white border border-white/10 group-hover:border-primary/50 transition-colors">
+                                                    @if (item.Type == "Indoor")
+                                                    {
+                                                        <span class="material-symbols-outlined text-primary">apartment</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="material-symbols-outlined text-[#0bda73]">deck</span>
+                                                    }
+                                                </div>
+                                                <span class="font-bold text-white text-base group-hover:text-secondary-accent transition-colors">@item.Name</span>
+                                            </div>
+                                        </td>
+
+                                        <td class="px-6 py-4 text-center">
+                                            @if (item.Type == "Indoor")
+                                            {
+                                                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 text-xs font-bold uppercase tracking-wider">
+                                                    <span class="material-symbols-outlined text-[14px]">roofing</span> Trong nhà
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#0bda73]/10 text-[#0bda73] border border-[#0bda73]/20 text-xs font-bold uppercase tracking-wider">
+                                                    <span class="material-symbols-outlined text-[14px]">nature_people</span> Ngoài trời
+                                                </span>
+                                            }
+                                        </td>
+
+                                        <td class="px-6 py-4 text-right">
+                                            <span class="font-bold text-white text-base">@item.PricePerDay.ToString("N0")</span>
+                                        </td>
+
+                                        <td class="px-6 py-4 text-center">
+                                            <div class="flex items-center justify-center gap-2">
+                                                <a asp-action="Edit" asp-route-id="@item.Id" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-yellow-500/10 hover:bg-yellow-500 text-yellow-500 hover:text-white border border-yellow-500/20 transition-all text-xs font-bold" title="Chỉnh sửa">
+                                                    <span class="material-symbols-outlined text-sm">edit_square</span> Sửa
+                                                </a>
+
+                                                <form id="deleteForm_@item.Id" asp-action="Delete" asp-route-id="@item.Id" method="post">
+                                                    <button type="button" onclick="confirmDelete(@item.Id, '@item.Name')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white border border-red-500/20 transition-all text-xs font-bold" title="Xóa địa điểm">
+                                                        <span class="material-symbols-outlined text-sm">delete</span> Xóa
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    @if (!Model.Any())
+                    {
+                        <div class="flex flex-col items-center justify-center py-16 text-text-secondary opacity-60">
+                            <span class="material-symbols-outlined text-6xl mb-2">map_search</span>
+                            <p>Chưa có địa điểm nào trong hệ thống.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Hàm tìm kiếm (Giữ nguyên)
+        function searchTable() {
+            var input = document.getElementById("searchInput");
+            var filter = input.value.toUpperCase();
+            var table = document.getElementById("locationTable");
+            var tr = table.getElementsByTagName("tr");
+
+            for (var i = 1; i < tr.length; i++) {
+                var tdName = tr[i].getElementsByTagName("td")[0];
+                if (tdName) {
+                    var txtValue = tdName.textContent || tdName.innerText;
+                    if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                        tr[i].style.display = "";
+                    } else {
+                        tr[i].style.display = "none";
+                    }
+                }
+            }
+        }
+
+        // Hàm hiện Popup xác nhận xóa (Custom Dark Mode)
+        function confirmDelete(id, name) {
+            Swal.fire({
+                title: 'Xóa địa điểm này?',
+                text: "Bạn có chắc chắn muốn xóa '" + name + "' không?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#374151',
+                confirmButtonText: 'Xóa ngay',
+                cancelButtonText: 'Hủy bỏ',
+                background: '#1e1629',
+                color: '#fff',
+
+                // --- THÊM 2 DÒNG NÀY ĐỂ SỬA LỖI FONT/LAYOUT ---
+                heightAuto: false,       // Ngăn SweetAlert tự chỉnh chiều cao body
+                scrollbarPadding: false, // Ngăn SweetAlert thêm padding để ẩn thanh cuộn
+                // ----------------------------------------------
+
+                customClass: {
+                    popup: 'glass-panel shadow-2xl', // Thêm hiệu ứng kính cho popup nếu thích
+                    title: 'font-bold text-2xl',
+                    htmlContainer: 'text-gray-300'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById('deleteForm_' + id).submit();
+                }
+            })
+        }
+    </script>
+</body>
+</html>

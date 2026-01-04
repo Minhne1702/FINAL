@@ -1,0 +1,238 @@
+﻿@model FINAL.Models.Location
+
+@{
+    ViewData["Title"] = "Sửa địa điểm - Event Master";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html class="dark" lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>@ViewData["Title"]</title>
+
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#660fbd", "primary-hover": "#540b9c", "secondary-accent": "#d946ef",
+                        "background-light": "#f7f6f8", "background-dark": "#130b1b",
+                        "surface-dark": "#1e1629", "surface-highlight": "#2d213f", "text-secondary": "#ad92c9",
+                    },
+                    fontFamily: { "display": ["Manrope", "sans-serif"], "body": ["Noto Sans", "sans-serif"] },
+                },
+            },
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #362348;
+            border-radius: 4px;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: #660fbd;
+            }
+
+        .glass-panel {
+            background: rgba(45, 33, 63, 0.4);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #ffffff 0%, #d946ef 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* --- INPUT STYLE --- */
+        input:not([type="checkbox"]), select {
+            background-color: #130b1b !important;
+            border: 1px solid rgba(255, 255, 255, 0.5) !important;
+            color: #ffffff !important;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+            input:not([type="checkbox"]):hover, select:hover {
+                border-color: rgba(255, 255, 255, 1) !important;
+                background-color: #1a1125 !important;
+            }
+
+            input:not([type="checkbox"]):focus, select:focus {
+                border-color: #d946ef !important;
+                outline: none;
+                box-shadow: 0 0 0 1px #d946ef;
+                background-color: #1a1125 !important;
+            }
+
+        select {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem;
+            appearance: none;
+        }
+
+        input[type="checkbox"] {
+            background-color: #130b1b;
+            border-color: rgba(255, 255, 255, 0.5);
+            color: #660fbd;
+            border-radius: 4px;
+        }
+
+            input[type="checkbox"]:focus {
+                ring: 0;
+                ring-offset: 0;
+                box-shadow: 0 0 0 1px #d946ef;
+            }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white font-display overflow-hidden h-screen flex flex-col">
+
+    <header class="h-20 flex items-center justify-between px-6 lg:px-20 border-b border-[#362348]/30 bg-background-dark/80 backdrop-blur-md z-10 shrink-0">
+        <div class="flex items-center gap-4">
+            <a asp-action="Index" class="p-2 rounded-full hover:bg-white/10 text-white transition-colors" title="Quay lại danh sách">
+                <span class="material-symbols-outlined">arrow_back</span>
+            </a>
+            <div class="flex items-center gap-3">
+                <div class="size-8 text-primary flex-shrink-0">
+                    <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M47.2426 24L24 47.2426L0.757355 24L24 0.757355L47.2426 24ZM12.2426 21H35.7574L24 9.24264L12.2426 21Z" fill="currentColor" fill-rule="evenodd"></path></svg>
+                </div>
+                <h2 class="text-xl font-bold text-white tracking-tight">Event Master <span class="text-secondary-accent font-normal">Locations</span></h2>
+            </div>
+        </div>
+        <div class="flex items-center gap-3 pl-4 border-l border-white/10">
+            <div class="text-right hidden md:block">
+                <div class="text-sm font-bold text-white">@User.Identity.Name</div>
+                <div class="text-xs text-red-400">Administrator</div>
+            </div>
+            <div class="bg-center bg-no-repeat bg-cover rounded-full size-10 shrink-0 border border-white/20" style='background-image: url("https://ui-avatars.com/api/?name=@User.Identity.Name&background=ef4444&color=fff");'></div>
+        </div>
+    </header>
+
+    <main class="flex-1 flex flex-col justify-center items-center overflow-y-auto bg-background-dark w-full p-6">
+        <div class="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] bg-primary/10 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute bottom-[-10%] left-[-10%] w-[500px] h-[500px] bg-green-500/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <div class="max-w-xl w-full relative z-10 my-auto">
+
+            <div class="glass-panel p-8 rounded-3xl shadow-2xl border border-white/10 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary to-secondary-accent"></div>
+
+                <div class="text-center mb-8">
+                    <h1 class="text-3xl font-extrabold text-white mb-2">Chỉnh sửa <span class="gradient-text">@Model.Name</span></h1>
+                    <p class="text-text-secondary text-sm">Cập nhật thông tin chi tiết địa điểm.</p>
+                </div>
+
+                <form asp-action="Edit" class="space-y-6">
+                    <input type="hidden" asp-for="Id" />
+                    <div asp-validation-summary="ModelOnly" class="text-red-400 text-sm font-bold text-center"></div>
+
+                    <div class="flex flex-col gap-2">
+                        <label class="text-xs font-bold text-text-secondary uppercase tracking-wider">Tên địa điểm</label>
+                        <div class="relative">
+                            <input asp-for="Name" class="w-full px-4 py-3 pl-10 text-sm" placeholder="VD: Sảnh A, Sân vườn..." required />
+                            <span class="material-symbols-outlined absolute left-3 top-3 text-text-secondary">edit_location</span>
+                        </div>
+                        <span asp-validation-for="Name" class="text-red-400 text-xs"></span>
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <label class="text-xs font-bold text-text-secondary uppercase tracking-wider">Loại hình</label>
+                        <div class="relative">
+                            <select asp-for="Type" class="w-full px-4 py-3 pl-10 text-sm cursor-pointer">
+                                <option value="Indoor">Trong nhà (Indoor)</option>
+                                <option value="Outdoor">Ngoài trời (Outdoor)</option>
+                            </select>
+                            <span class="material-symbols-outlined absolute left-3 top-3 text-text-secondary">category</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <label class="text-xs font-bold text-text-secondary uppercase tracking-wider">Giá thuê (VNĐ/Ngày)</label>
+                        <div class="relative">
+                            <input type="text" id="displayPrice"
+                                   class="w-full px-4 py-3 pl-10 pr-12 text-sm font-bold text-[#0bda73]"
+                                   value="@Model.PricePerDay.ToString("N0")"
+                                   placeholder="0" required />
+
+                            <input type="hidden" asp-for="PricePerDay" id="realPrice" />
+
+                            <span class="material-symbols-outlined absolute left-3 top-3 text-text-secondary">payments</span>
+                            <span class="absolute right-4 top-3 text-xs font-bold text-text-secondary pt-0.5">VNĐ</span>
+                        </div>
+                        <span asp-validation-for="PricePerDay" class="text-red-400 text-xs"></span>
+                    </div>
+
+                    <div class="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10 hover:border-primary/50 transition-colors cursor-pointer">
+                        <input asp-for="IsActive" class="w-5 h-5 text-primary rounded focus:ring-offset-0 focus:ring-2 focus:ring-primary cursor-pointer" type="checkbox" />
+                        <label asp-for="IsActive" class="text-sm font-bold text-white cursor-pointer select-none">Đang hoạt động (Hiển thị cho khách)</label>
+                    </div>
+
+                    <div class="flex flex-col gap-3 pt-4">
+                        <button type="submit" class="w-full py-3.5 rounded-xl bg-primary hover:bg-primary-hover text-white font-bold text-sm shadow-[0_0_20px_rgba(102,15,189,0.4)] hover:shadow-[0_0_30px_rgba(102,15,189,0.6)] transition-all flex items-center justify-center gap-2">
+                            <span class="material-symbols-outlined text-lg">save</span> Cập nhật
+                        </button>
+
+                        <a asp-action="Index" class="w-full py-3.5 rounded-xl border border-white/10 text-text-secondary hover:bg-white/5 hover:text-white transition-all font-bold text-sm text-center">
+                            Hủy bỏ
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const displayInput = document.getElementById('displayPrice');
+            const realInput = document.getElementById('realPrice');
+
+            // Format ngay khi load trang
+            formatCurrency(displayInput);
+
+            // Sự kiện khi nhập liệu
+            displayInput.addEventListener('input', function (e) {
+                formatCurrency(this);
+            });
+
+            function formatCurrency(input) {
+                // 1. Lấy giá trị thô (chỉ số)
+                let rawValue = input.value.replace(/[^0-9]/g, '');
+
+                // 2. Cập nhật vào hidden input để gửi server
+                realInput.value = rawValue;
+
+                // 3. Format hiển thị (VD: 1.000.000)
+                if (rawValue) {
+                    input.value = parseInt(rawValue).toLocaleString('vi-VN');
+                } else {
+                    input.value = '';
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>

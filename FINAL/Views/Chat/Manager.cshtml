@@ -1,0 +1,148 @@
+﻿@model IEnumerable<FINAL.Models.ApplicationUser>
+
+@{
+    ViewData["Title"] = "Hộp thư hỗ trợ - Event Master";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html class="dark" lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>@ViewData["Title"]</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#660fbd", "primary-hover": "#540b9c", "secondary-accent": "#d946ef",
+                        "background-light": "#f7f6f8", "background-dark": "#130b1b",
+                        "surface-dark": "#1e1629", "surface-highlight": "#2d213f", "text-secondary": "#ad92c9",
+                    },
+                    fontFamily: { "display": ["Manrope", "sans-serif"], "body": ["Noto Sans", "sans-serif"] },
+                },
+            },
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #362348;
+            border-radius: 4px;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: #660fbd;
+            }
+
+        .glass-panel {
+            background: rgba(45, 33, 63, 0.4);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white font-display overflow-hidden h-screen flex flex-col">
+
+    <header class="h-20 flex items-center justify-between px-6 lg:px-10 border-b border-[#362348]/30 bg-background-dark/80 backdrop-blur-md z-10 shrink-0">
+        <div class="flex items-center gap-4">
+            <a asp-controller="Manager" asp-action="Index" class="p-2 rounded-full hover:bg-white/10 text-white transition-colors" title="Về Dashboard">
+                <span class="material-symbols-outlined">arrow_back</span>
+            </a>
+            <div class="flex items-center gap-3">
+                <div class="size-8 text-primary flex-shrink-0">
+                    <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M47.2426 24L24 47.2426L0.757355 24L24 0.757355L47.2426 24ZM12.2426 21H35.7574L24 9.24264L12.2426 21Z" fill="currentColor" fill-rule="evenodd"></path></svg>
+                </div>
+                <h2 class="text-xl font-bold text-white tracking-tight">Event <span class="text-secondary-accent font-normal">Master</span></h2>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <div class="flex items-center gap-3 pl-4 border-l border-white/10">
+                <div class="text-right hidden md:block">
+                    <div class="text-sm font-bold text-white">@User.Identity.Name</div>
+                    <div class="text-xs text-text-secondary">Quản lý</div>
+                </div>
+                <div class="bg-center bg-no-repeat bg-cover rounded-full size-10 shrink-0 border border-white/20" style='background-image: url("https://ui-avatars.com/api/?name=@User.Identity.Name&background=660fbd&color=fff");'></div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 flex flex-col overflow-hidden relative bg-background-dark w-full">
+        <div class="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] bg-primary/20 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute bottom-[-10%] left-[-10%] w-[500px] h-[500px] bg-secondary-accent/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <div class="flex-1 overflow-y-auto p-6 lg:p-10 z-10 scroll-smooth">
+            <div class="max-w-6xl mx-auto w-full">
+
+                <div class="flex items-center justify-between mb-8">
+                    <div>
+                        <h1 class="text-3xl font-extrabold text-white tracking-tight mb-2">Hộp thư <span class="text-secondary-accent">Khách hàng</span></h1>
+                        <p class="text-text-secondary text-sm">Danh sách các khách hàng đang cần hỗ trợ.</p>
+                    </div>
+
+                    <div class="relative group w-full max-w-md hidden md:block">
+                        <span class="material-symbols-outlined absolute left-4 top-3 text-text-secondary group-focus-within:text-primary transition-colors">search</span>
+                        <input class="w-full bg-surface-highlight/50 border border-white/5 focus:border-primary/50 rounded-2xl py-3 pl-12 pr-4 text-white focus:ring-0 placeholder-text-secondary/60 transition-all shadow-lg" placeholder="Tìm kiếm tên hoặc email..." type="text" />
+                    </div>
+                </div>
+
+                @if (!Model.Any())
+                {
+                    <div class="flex flex-col items-center justify-center h-96 text-text-secondary opacity-60 glass-panel rounded-3xl border-dashed border-2 border-white/10">
+                        <span class="material-symbols-outlined text-7xl mb-4 text-primary/50">mark_chat_unread</span>
+                        <p class="text-lg font-medium">Hiện chưa có tin nhắn nào.</p>
+                        <p class="text-sm">Vui lòng quay lại sau.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        @foreach (var user in Model)
+                        {
+                            var avatarUrl = $"https://ui-avatars.com/api/?name={user.UserName}&background=random&color=fff";
+                            var displayName = user.FullName ?? user.UserName;
+
+                            <a asp-action="Conversation" asp-route-customerId="@user.Id" class="glass-panel p-5 rounded-3xl hover:bg-surface-highlight/80 hover:border-primary/40 cursor-pointer flex items-center gap-5 transition-all group shadow-xl hover:shadow-primary/20 hover:-translate-y-1 relative overflow-hidden">
+                                <div class="absolute inset-0 bg-gradient-to-r from-primary/0 via-primary/5 to-primary/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"></div>
+
+                                <div class="relative shrink-0">
+                                    <div class="size-16 rounded-2xl bg-cover bg-center border-2 border-white/10 group-hover:border-primary transition-colors shadow-inner" style='background-image: url("@avatarUrl");'></div>
+                                    <span class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-4 border-surface-highlight rounded-full flex items-center justify-center"></span>
+                                </div>
+
+                                <div class="flex-1 min-w-0 z-10">
+                                    <h3 class="text-white text-lg font-bold truncate group-hover:text-secondary-accent transition-colors">@displayName</h3>
+                                    <p class="text-text-secondary text-xs truncate mb-3">@user.Email</p>
+
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center gap-1 text-[11px] font-bold text-primary bg-primary/10 px-3 py-1 rounded-full border border-primary/20 group-hover:bg-primary group-hover:text-white transition-all">
+                                            <span class="material-symbols-outlined text-[14px]">chat</span>
+                                            Phản hồi
+                                        </div>
+                                        <span class="material-symbols-outlined text-text-secondary group-hover:text-white group-hover:translate-x-1 transition-all">arrow_forward</span>
+                                    </div>
+                                </div>
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </main>
+</body>
+</html>
