@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace FINAL.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260104034030_init")]
+    [Migration("20260107094820_init")]
     partial class init
     {
         /// <inheritdoc />
@@ -263,6 +263,10 @@ namespace FINAL.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");

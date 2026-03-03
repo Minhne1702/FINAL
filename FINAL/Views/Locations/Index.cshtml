@@ -146,6 +146,7 @@
                             <thead class="bg-white/5 text-text-secondary text-xs uppercase font-bold tracking-wider">
                                 <tr>
                                     <th class="px-6 py-4">Tên địa điểm</th>
+                                    <th class="px-6 py-4">Địa chỉ</th>
                                     <th class="px-6 py-4 text-center">Loại hình</th>
                                     <th class="px-6 py-4 text-right">Giá thuê (VNĐ/Ngày)</th>
                                     <th class="px-6 py-4 text-center">Thao tác</th>
@@ -170,7 +171,13 @@
                                                 <span class="font-bold text-white text-base group-hover:text-secondary-accent transition-colors">@item.Name</span>
                                             </div>
                                         </td>
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center gap-2">
+                                                <span class="material-symbols-outlined text-lg text-text-secondary">location_on</span>
 
+                                                <span class="text-gray-300 font-medium">@item.Address</span>
+                                            </div>
+                                        </td>
                                         <td class="px-6 py-4 text-center">
                                             @if (item.Type == "Indoor")
                                             {

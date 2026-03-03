@@ -1,8 +1,34 @@
-﻿@model FINAL.Models.Event
+﻿@using FINAL.Data
+@inject ApplicationDbContext _context
+@model FINAL.Models.Event
 
 @{
     ViewData["Title"] = "Xóa sự kiện - Event Master";
     Layout = null;
+
+    // --- LOGIC MỚI: Lấy địa chỉ cụ thể từ DB ---
+    string displayAddress = "";
+    if (!string.IsNullOrEmpty(Model.Location))
+    {
+        try
+        {
+            var locNames = Model.Location.Split(new[] { " & ", "," }, StringSplitOptions.RemoveEmptyEntries)
+                                         .Select(x => x.Trim()).ToList();
+
+            var addresses = _context.Locations
+                                    .Where(x => locNames.Contains(x.Name))
+                                    .Select(x => x.Address)
+                                    .Where(x => !string.IsNullOrEmpty(x))
+                                    .ToList();
+
+            if (addresses.Any())
+            {
+                displayAddress = string.Join(" - ", addresses);
+            }
+        }
+        catch { /* Bỏ qua lỗi kết nối */ }
+    }
+    // -------------------------------------------
 }
 
 <!DOCTYPE html>
@@ -156,9 +182,15 @@
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <span class="text-xs font-bold text-text-secondary uppercase block mb-1 tracking-wider">Địa điểm</span>
-                                    <div class="text-white text-sm flex items-center gap-2 bg-surface-dark/50 p-3 rounded-xl border border-white/5 h-full">
-                                        <span class="material-symbols-outlined text-primary text-lg">location_on</span>
-                                        <span class="font-medium">@(string.IsNullOrEmpty(Model.Location) ? "Chưa cập nhật" : Model.Location)</span>
+                                    <div class="text-white text-sm flex items-start gap-3 bg-surface-dark/50 p-3 rounded-xl border border-white/5 h-full">
+                                        <span class="material-symbols-outlined text-primary text-lg mt-0.5">location_on</span>
+                                        <div class="flex flex-col">
+                                            <span class="font-medium">@(string.IsNullOrEmpty(Model.Location) ? "Chưa cập nhật" : Model.Location)</span>
+                                            @if (!string.IsNullOrEmpty(displayAddress))
+                                            {
+                                                <span class="text-xs text-gray-400 mt-1 italic">@displayAddress</span>
+                                            }
+                                        </div>
                                     </div>
                                 </div>
                                 <div>

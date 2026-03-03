@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\thanh\\Music\\FINAL\\FINAL\\FINAL\\FINAL.csproj": {}
+    "D:\\FINAL\\FINAL\\FINAL\\FINAL.csproj": {}
   },
   "projects": {
-    "C:\\Users\\thanh\\Music\\FINAL\\FINAL\\FINAL\\FINAL.csproj": {
+    "D:\\FINAL\\FINAL\\FINAL\\FINAL.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\thanh\\Music\\FINAL\\FINAL\\FINAL\\FINAL.csproj",
+        "projectUniqueName": "D:\\FINAL\\FINAL\\FINAL\\FINAL.csproj",
         "projectName": "FINAL",
-        "projectPath": "C:\\Users\\thanh\\Music\\FINAL\\FINAL\\FINAL\\FINAL.csproj",
+        "projectPath": "D:\\FINAL\\FINAL\\FINAL\\FINAL.csproj",
         "packagesPath": "C:\\Users\\thanh\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\thanh\\Music\\FINAL\\FINAL\\FINAL\\obj\\",
+        "outputPath": "D:\\FINAL\\FINAL\\FINAL\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

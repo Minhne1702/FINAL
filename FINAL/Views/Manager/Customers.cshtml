@@ -153,13 +153,19 @@
                                         </td>
 
                                         <td class="px-6 py-4 text-center">
-                                            @if (item.PaymentMethod == "PayPal")
+                                            @{
+                                                // --- LOGIC HIỂN THỊ PHƯƠNG THỨC THANH TOÁN ĐÃ SỬA ---
+                                                // Sử dụng Contains để bắt dính cả "MomoQR", "Momo", "QR"
+                                                string pm = item.PaymentMethod ?? "";
+                                            }
+
+                                            @if (pm.Contains("PayPal"))
                                             {
                                                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20 text-[10px] font-bold uppercase tracking-wider">
                                                     <span class="size-1.5 rounded-full bg-blue-500 animate-pulse"></span> PayPal
                                                 </span>
                                             }
-                                            else if (item.PaymentMethod == "MomoQR")
+                                            else if (pm.Contains("QR") || pm.Contains("Momo"))
                                             {
                                                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-pink-500/10 text-pink-400 border border-pink-500/20 text-[10px] font-bold uppercase tracking-wider">
                                                     <span class="size-1.5 rounded-full bg-pink-500"></span> Thanh toán QR
@@ -167,6 +173,7 @@
                                             }
                                             else
                                             {
+                                            // Mặc định còn lại là Tiền mặt
                                                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/10 text-gray-300 border border-white/20 text-[10px] font-bold uppercase tracking-wider">
                                                     <span class="size-1.5 rounded-full bg-gray-400"></span> Tiền mặt
                                                 </span>
@@ -198,7 +205,6 @@
             var tr = table.getElementsByTagName("tr");
 
             for (var i = 1; i < tr.length; i++) {
-                // Cột Khách hàng (index 1) và Cột Sự kiện (index 2)
                 var tdName = tr[i].getElementsByTagName("td")[1];
                 var tdEvent = tr[i].getElementsByTagName("td")[2];
 

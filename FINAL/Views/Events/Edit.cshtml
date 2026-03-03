@@ -4,7 +4,10 @@
     ViewData["Title"] = "Chỉnh sửa sự kiện - Event Master";
     Layout = null;
 
-    // Tách địa điểm hiện tại ra list để check selected
+    // 1. Lấy dữ liệu Monitor từ Controller
+    var monitor = ViewBag.MonitorData as FINAL.Models.ManagerDashboardViewModel;
+
+    // 2. Tách địa điểm hiện tại ra list để check selected
     var currentLocs = new List<string>();
     if (!string.IsNullOrEmpty(Model.Location))
     {
@@ -75,7 +78,26 @@
             -webkit-text-fill-color: transparent;
         }
 
-        /* --- FIX LỖI NỀN TRẮNG & VIỀN --- */
+        /* --- STYLES CHO MONITOR (MỚI) --- */
+        .status-free {
+            border-color: #10b981;
+            background-color: rgba(16, 185, 129, 0.1);
+        }
+
+            .status-free .icon-status {
+                color: #10b981;
+            }
+
+        .status-busy {
+            border-color: #ef4444;
+            background-color: rgba(239, 68, 68, 0.1);
+        }
+
+            .status-busy .icon-status {
+                color: #ef4444;
+            }
+        /* -------------------------------- */
+
         input:not([type="checkbox"]), select, textarea, .flatpickr-input {
             background-color: #130b1b !important;
             border: 1px solid rgba(255, 255, 255, 0.5) !important;
@@ -153,10 +175,66 @@
                     <p class="text-text-secondary text-lg">Cập nhật thông tin chi tiết cho sự kiện của bạn.</p>
                 </div>
 
+                @if (monitor != null)
+                {
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="glass-panel p-5 rounded-2xl">
+                            <div class="flex items-center gap-2 mb-4 border-b border-white/10 pb-2">
+                                <span class="material-symbols-outlined text-primary">apartment</span>
+                                <h3 class="text-white font-bold">Sảnh Trong Nhà (Trực tiếp)</h3>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                @foreach (var item in monitor.IndoorLocations)
+                                {
+                                    var safeId = "loc_" + item.Name.Replace(" ", "_").Replace("(", "").Replace(")", "");
+                                    <div id="@safeId" class="border rounded-xl p-3 flex flex-col items-center justify-center text-center transition-all status-card @(item.IsBusy ? "status-busy" : "status-free")">
+                                        <span class="text-sm font-bold text-white mb-1">@item.Name</span>
+                                        <span class="status-text text-xs font-bold flex items-center gap-1">
+                                            @if (item.IsBusy)
+                                            {
+                                                <span class="material-symbols-outlined text-[14px] icon-status">cancel</span> <span class="text-red-400">BẬN</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="material-symbols-outlined text-[14px] icon-status">check_circle</span> <span class="text-emerald-400">TRỐNG</span>
+                                            }
+                                        </span>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="glass-panel p-5 rounded-2xl">
+                            <div class="flex items-center gap-2 mb-4 border-b border-white/10 pb-2">
+                                <span class="material-symbols-outlined text-[#0bda73]">deck</span>
+                                <h3 class="text-white font-bold">Sân Vườn Ngoài Trời (Trực tiếp)</h3>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                @foreach (var item in monitor.OutdoorLocations)
+                                {
+                                    var safeId = "loc_" + item.Name.Replace(" ", "_").Replace("(", "").Replace(")", "");
+                                    <div id="@safeId" class="border rounded-xl p-3 flex flex-col items-center justify-center text-center transition-all status-card @(item.IsBusy ? "status-busy" : "status-free")">
+                                        <span class="text-sm font-bold text-white mb-1">@item.Name</span>
+                                        <span class="status-text text-xs font-bold flex items-center gap-1">
+                                            @if (item.IsBusy)
+                                            {
+                                                <span class="material-symbols-outlined text-[14px] icon-status">cancel</span> <span class="text-red-400">BẬN</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="material-symbols-outlined text-[14px] icon-status">check_circle</span> <span class="text-emerald-400">TRỐNG</span>
+                                            }
+                                        </span>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
                 <form asp-controller="Events" asp-action="Edit" method="post" enctype="multipart/form-data" class="glass-panel p-6 lg:p-8 rounded-2xl shadow-2xl flex flex-col gap-8 relative overflow-hidden">
                     <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-secondary-accent to-primary"></div>
 
-                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="Id" id="currentEventId" />
                     <input type="hidden" asp-for="OrganizerId" />
                     <input type="hidden" asp-for="IsActive" />
                     <div asp-validation-summary="ModelOnly" class="bg-red-500/10 border border-red-500/20 text-red-300 p-4 rounded-xl text-sm font-medium" style="display:none"></div>
@@ -201,14 +279,14 @@
                             <div class="flex flex-col gap-2">
                                 <label class="text-sm font-bold text-white">Bắt đầu <span class="text-red-400">*</span></label>
                                 <div class="relative">
-                                    <input asp-for="StartDate" class="w-full px-4 py-3 text-sm pl-10 flatpickr" type="text" value="@Model.StartDate.ToString("yyyy-MM-dd HH:mm")" />
+                                    <input asp-for="StartDate" id="startDate" class="w-full px-4 py-3 text-sm pl-10 flatpickr" type="text" value="@Model.StartDate.ToString("yyyy-MM-dd HH:mm")" />
                                     <span class="material-symbols-outlined absolute left-3 top-3 text-text-secondary text-lg">calendar_today</span>
                                 </div>
                             </div>
                             <div class="flex flex-col gap-2">
                                 <label class="text-sm font-bold text-white">Kết thúc <span class="text-red-400">*</span></label>
                                 <div class="relative">
-                                    <input asp-for="EndDate" class="w-full px-4 py-3 text-sm pl-10 flatpickr" type="text" value="@Model.EndDate.ToString("yyyy-MM-dd HH:mm")" />
+                                    <input asp-for="EndDate" id="endDate" class="w-full px-4 py-3 text-sm pl-10 flatpickr" type="text" value="@Model.EndDate.ToString("yyyy-MM-dd HH:mm")" />
                                     <span class="material-symbols-outlined absolute left-3 top-3 text-text-secondary text-lg">event_busy</span>
                                 </div>
                             </div>
@@ -256,45 +334,46 @@
                             <div class="flex flex-col gap-4">
                                 <div class="flex flex-col gap-2">
                                     <label class="text-sm font-bold text-white">Khu vực Trong nhà</label>
-                                    <select id="indoorSelect" name="indoorLocation" onchange="calculateClientPrice()" class="w-full px-4 py-3 text-sm cursor-pointer">
-                                        <option value="" data-price="0">-- Không thuê --</option>
+                                    <select id="indoorSelect" name="indoorLocation" onchange="onLocationChange()" class="w-full px-4 py-3 text-sm cursor-pointer">
+                                        <option value="" data-price="0" data-address="">-- Không thuê --</option>
                                         @if (ViewBag.IndoorList != null)
                                         {
                                             foreach (var loc in ViewBag.IndoorList)
                                             {
                                                 bool isSelected = currentLocs.Contains(loc.Name);
-                                                if (isSelected)
-                                                {
-                                                    <option value="@loc.Name" selected data-price="@loc.PricePerDay">@loc.Name - @loc.PricePerDay.ToString("N0") (Đang dùng)</option>
-                                                }
-                                                else
-                                                {
-                                                    <option value="@loc.Name" data-price="@loc.PricePerDay">@loc.Name - @loc.PricePerDay.ToString("N0")</option>
-                                                }
+                                                <option value="@loc.Name" selected="@(isSelected)" data-price="@loc.PricePerDay" data-address="@loc.Address">
+                                                    @loc.Name - @loc.PricePerDay.ToString("N0") @(isSelected ? "(Đang dùng)" : "")
+                                                </option>
                                             }
                                         }
                                     </select>
+                                    <div id="indoorAddressDisplay" class="hidden flex items-start gap-1.5 mt-2 text-xs text-text-secondary bg-white/5 p-2 rounded-lg border border-white/10">
+                                        <span class="material-symbols-outlined text-sm mt-0.5 text-primary">location_on</span>
+                                        <span class="content font-medium text-gray-300"></span>
+                                    </div>
+                                    <span id="error_indoor" class="text-red-400 text-xs font-bold mt-1 hidden"></span>
                                 </div>
+
                                 <div class="flex flex-col gap-2">
                                     <label class="text-sm font-bold text-white">Khu vực Ngoài trời</label>
-                                    <select id="outdoorSelect" name="outdoorLocation" onchange="calculateClientPrice()" class="w-full px-4 py-3 text-sm cursor-pointer">
-                                        <option value="" data-price="0">-- Không thuê --</option>
+                                    <select id="outdoorSelect" name="outdoorLocation" onchange="onLocationChange()" class="w-full px-4 py-3 text-sm cursor-pointer">
+                                        <option value="" data-price="0" data-address="">-- Không thuê --</option>
                                         @if (ViewBag.OutdoorList != null)
                                         {
                                             foreach (var loc in ViewBag.OutdoorList)
                                             {
                                                 bool isSelected = currentLocs.Contains(loc.Name);
-                                                if (isSelected)
-                                                {
-                                                    <option value="@loc.Name" selected data-price="@loc.PricePerDay">@loc.Name - @loc.PricePerDay.ToString("N0") (Đang dùng)</option>
-                                                }
-                                                else
-                                                {
-                                                    <option value="@loc.Name" data-price="@loc.PricePerDay">@loc.Name - @loc.PricePerDay.ToString("N0")</option>
-                                                }
+                                                <option value="@loc.Name" selected="@(isSelected)" data-price="@loc.PricePerDay" data-address="@loc.Address">
+                                                    @loc.Name - @loc.PricePerDay.ToString("N0") @(isSelected ? "(Đang dùng)" : "")
+                                                </option>
                                             }
                                         }
                                     </select>
+                                    <div id="outdoorAddressDisplay" class="hidden flex items-start gap-1.5 mt-2 text-xs text-text-secondary bg-white/5 p-2 rounded-lg border border-white/10">
+                                        <span class="material-symbols-outlined text-sm mt-0.5 text-[#0bda73]">location_on</span>
+                                        <span class="content font-medium text-gray-300"></span>
+                                    </div>
+                                    <span id="error_outdoor" class="text-red-400 text-xs font-bold mt-1 hidden"></span>
                                 </div>
                             </div>
                         </div>
@@ -314,8 +393,8 @@
                                         foreach (var task in Model.Schedule)
                                         {
                                             <tr>
-                                                <td class="px-4 py-2"><input type="text" name="taskTime" class="w-full px-2 py-1 text-sm text-white" value="@task.Time"></td>
-                                                <td class="px-4 py-2"><input type="text" name="taskDesc" class="w-full px-2 py-1 text-sm text-white" value="@task.Description"></td>
+                                                <td class="px-4 py-2"><input type="text" name="taskTime" class="bg-[#130b1b] border border-white/30 rounded px-2 py-1 w-full text-sm text-white" value="@task.Time"></td>
+                                                <td class="px-4 py-2"><input type="text" name="taskDesc" class="bg-[#130b1b] border border-white/30 rounded px-2 py-1 w-full text-sm text-white" value="@task.Description"></td>
                                                 <td class="px-4 py-2 text-center"><button type="button" class="text-red-400 hover:text-red-300" onclick="removeTask(this)"><span class="material-symbols-outlined">delete</span></button></td>
                                             </tr>
                                         }
@@ -323,8 +402,8 @@
                                     else
                                     {
                                         <tr>
-                                            <td class="px-4 py-2"><input type="text" name="taskTime" class="w-full px-2 py-1 text-sm text-white" placeholder="08:00"></td>
-                                            <td class="px-4 py-2"><input type="text" name="taskDesc" class="w-full px-2 py-1 text-sm text-white" placeholder="Mô tả..."></td>
+                                            <td class="px-4 py-2"><input type="text" name="taskTime" class="bg-[#130b1b] border border-white/30 rounded px-2 py-1 w-full text-sm text-white" placeholder="08:00"></td>
+                                            <td class="px-4 py-2"><input type="text" name="taskDesc" class="bg-[#130b1b] border border-white/30 rounded px-2 py-1 w-full text-sm text-white" placeholder="Mô tả..."></td>
                                             <td class="px-4 py-2 text-center"><button type="button" class="text-red-400 hover:text-red-300" onclick="removeTask(this)"><span class="material-symbols-outlined">delete</span></button></td>
                                         </tr>
                                     }
@@ -342,6 +421,8 @@
                                     <label class="text-xs font-bold text-text-secondary uppercase">Giá vé mới (Dự kiến)</label>
                                     <span class="text-2xl font-bold text-[#0bda73]" id="ticketPriceDisplay">@Model.TicketPrice.ToString("N0") VNĐ</span>
                                     <p class="text-[10px] text-text-secondary italic">(Tự động cập nhật khi thay đổi thông tin)</p>
+                                    <input type="hidden" id="ticketPriceHidden" name="TicketPrice">
+                                    <input type="hidden" id="totalCostDisplay" />
                                 </div>
                             </div>
                         </div>
@@ -349,7 +430,7 @@
 
                     <div class="flex flex-col-reverse md:flex-row items-center justify-end gap-4 mt-4 pt-6 border-t border-white/10">
                         <a href="/Manager/BillList" class="w-full md:w-auto px-6 py-3 rounded-xl border border-white/10 text-text-secondary hover:bg-white/5 hover:text-white transition-all font-medium text-sm text-center">Hủy bỏ</a>
-                        <button type="submit" class="w-full md:w-auto px-8 py-3 rounded-xl bg-primary hover:bg-primary-hover text-white font-bold text-sm shadow-[0_0_20px_rgba(102,15,189,0.4)] hover:shadow-[0_0_30px_rgba(102,15,189,0.6)] transition-all flex items-center justify-center gap-2">
+                        <button id="btnSubmit" type="submit" class="w-full md:w-auto px-8 py-3 rounded-xl bg-primary hover:bg-primary-hover text-white font-bold text-sm shadow-[0_0_20px_rgba(102,15,189,0.4)] hover:shadow-[0_0_30px_rgba(102,15,189,0.6)] transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
                             <span class="material-symbols-outlined text-lg">save</span> Lưu thay đổi
                         </button>
                     </div>
@@ -360,11 +441,80 @@
 
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script>
-        var fpStart = flatpickr(".flatpickr", { enableTime: true, dateFormat: "Y-m-d H:i", onChange: function() { calculateClientPrice(); } });
+        var fpStart = flatpickr(".flatpickr", { enableTime: true, dateFormat: "Y-m-d H:i", onChange: function() { calculateClientPrice(); onLocationChange(); } });
 
         document.addEventListener("DOMContentLoaded", function() {
             calculateClientPrice();
+            checkLiveStatus();
         });
+
+        // Hàm tổng hợp
+        function onLocationChange() {
+            calculateClientPrice();
+            checkLiveStatus();
+        }
+
+        // Logic check Monitor
+                // Logic check Monitor (ĐÃ CẬP NHẬT)
+        function checkLiveStatus() {
+            var s = document.getElementById("startDate").value;
+            var e = document.getElementById("endDate").value;
+            var indoorVal = document.getElementById("indoorSelect").value;
+            var outdoorVal = document.getElementById("outdoorSelect").value;
+            var btnSubmit = document.getElementById("btnSubmit");
+
+            // --- LẤY ID SỰ KIỆN HIỆN TẠI ---
+            var currentId = document.getElementById("currentEventId").value;
+            // -------------------------------
+
+            resetErrorUI("indoorSelect", "error_indoor");
+            resetErrorUI("outdoorSelect", "error_outdoor");
+            btnSubmit.disabled = false;
+            btnSubmit.classList.remove("opacity-50");
+
+            if (!s || !e || new Date(e) <= new Date(s)) { resetMonitorColors(); return; }
+
+            // --- THÊM &excludeEventId=${currentId} VÀO URL ---
+            fetch(`/Events/CheckAvailability?start=${encodeURIComponent(s)}&end=${encodeURIComponent(e)}&excludeEventId=${currentId}`)
+                .then(r => r.json())
+                .then(data => {
+                    resetMonitorColors();
+                    var busyList = [];
+                    // ... (Phần xử lý data bên trong giữ nguyên) ...
+                    data.forEach(c => {
+                        var locs = c.location.split(/[&,]/);
+                        locs.forEach(rawName => {
+                            var lName = rawName.trim();
+                            busyList.push(lName);
+                            var safeId = "loc_" + lName.replace(/ /g, "_").replace(/\(/g, "").replace(/\)/g, "");
+                            var card = document.getElementById(safeId);
+                            if (card) {
+                                card.classList.remove('status-free'); card.classList.add('status-busy');
+                                card.querySelector('.icon-status').innerText = 'cancel';
+                                card.querySelector('.icon-status').nextElementSibling.innerText = 'BẬN';
+                                card.querySelector('.icon-status').nextElementSibling.className = 'text-red-400';
+                            }
+                        });
+                    });
+
+                    if (indoorVal && busyList.includes(indoorVal)) {
+                        showError("indoorSelect", "error_indoor", `⚠️ Địa điểm '${indoorVal}' đang có lịch`);
+                    }
+                    if (outdoorVal && busyList.includes(outdoorVal)) {
+                        showError("outdoorSelect", "error_outdoor", `⚠️ Địa điểm '${outdoorVal}' đang có lịch`);
+                    }
+                });
+        }
+
+        function resetMonitorColors() {
+            document.querySelectorAll('.status-card').forEach(c => {
+                c.classList.remove('status-busy'); c.classList.add('status-free');
+                var icon = c.querySelector('.icon-status');
+                if(icon) { icon.innerText = 'check_circle'; icon.nextElementSibling.innerText = 'TRỐNG'; icon.nextElementSibling.className = 'text-emerald-400'; }
+            });
+        }
+        function showError(id, errId, msg) { document.getElementById(errId).style.display = "block"; document.getElementById(errId).innerText = msg; document.getElementById(id).classList.add("border-red-500"); }
+        function resetErrorUI(id, errId) { document.getElementById(errId).style.display = "none"; document.getElementById(id).classList.remove("border-red-500"); }
 
         function calculateClientPrice() {
             var ticketsInput = document.getElementById("numTicketsInput");
@@ -383,6 +533,11 @@
 
             var iSel = document.getElementById("indoorSelect");
             var oSel = document.getElementById("outdoorSelect");
+
+            // HIỂN THỊ ĐỊA CHỈ
+            showAddress(iSel, "indoorAddressDisplay");
+            showAddress(oSel, "outdoorAddressDisplay");
+
             var iPrice = 0; if (iSel.selectedIndex >= 0) iPrice = parseFloat(iSel.options[iSel.selectedIndex].getAttribute("data-price")) || 0;
             var oPrice = 0; if (oSel.selectedIndex >= 0) oPrice = parseFloat(oSel.options[oSel.selectedIndex].getAttribute("data-price")) || 0;
 
@@ -395,12 +550,27 @@
             document.getElementById("ticketPriceDisplay").innerText = Math.round(finalPrice).toLocaleString('vi-VN') + " VNĐ";
         }
 
+        function showAddress(selectElement, displayElementId) {
+            var displayDiv = document.getElementById(displayElementId);
+            if (!displayDiv || !selectElement) return;
+
+            var selectedOption = selectElement.options[selectElement.selectedIndex];
+            var address = selectedOption ? selectedOption.getAttribute("data-address") : "";
+
+            if (address && address.trim() !== "") {
+                displayDiv.classList.remove("hidden");
+                displayDiv.querySelector(".content").innerText = address;
+            } else {
+                displayDiv.classList.add("hidden");
+            }
+        }
+
         function addTask() {
             var row = `<tr><td><input type="text" name="taskTime" class="bg-[#130b1b] border border-white/30 rounded px-2 py-1 w-full text-sm text-white"></td><td><input type="text" name="taskDesc" class="bg-[#130b1b] border border-white/30 rounded px-2 py-1 w-full text-sm text-white"></td><td class="text-center"><button type="button" class="text-red-400 hover:text-red-300" onclick="removeTask(this)"><span class="material-symbols-outlined">delete</span></button></td></tr>`;
             document.getElementById("scheduleBody").insertAdjacentHTML('beforeend', row);
         }
         function removeTask(btn) { btn.closest('tr').remove(); }
-            function previewImage(input) {
+        function previewImage(input) {
             var placeholder = document.getElementById('uploadPlaceholder');
             var preview = document.getElementById('imgPreview');
             var box = document.getElementById('uploadBox');
@@ -413,8 +583,6 @@
                     preview.classList.remove('hidden');
                     placeholder.classList.add('hidden');
                     btnRemove.classList.remove('hidden');
-
-                    // Đổi style viền
                     box.classList.remove('border-dashed', 'border-white/20');
                     box.classList.add('border-solid', 'border-primary');
                 }
@@ -424,25 +592,18 @@
 
         function removeImage() {
             var input = document.querySelector('input[name="ImageFile"]');
-            var hiddenInput = document.querySelector('input[name="ImageUrl"]'); // Input giữ tên ảnh cũ
+            var hiddenInput = document.querySelector('input[name="ImageUrl"]');
             var placeholder = document.getElementById('uploadPlaceholder');
             var preview = document.getElementById('imgPreview');
             var box = document.getElementById('uploadBox');
             var btnRemove = document.getElementById('btnRemoveImage');
 
-            // Reset input file
             input.value = "";
-
-            // Xóa value của hidden input để Controller biết là user muốn xóa ảnh cũ
             if(hiddenInput) hiddenInput.value = "";
-
-            // Ẩn ảnh, hiện placeholder
             preview.src = "";
             preview.classList.add('hidden');
             placeholder.classList.remove('hidden');
             btnRemove.classList.add('hidden');
-
-            // Reset style viền
             box.classList.add('border-dashed', 'border-white/20');
             box.classList.remove('border-solid', 'border-primary');
         }

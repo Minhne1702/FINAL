@@ -38,30 +38,26 @@
         }
     </script>
     <style>
-        /* --- FLATPICKR: CLEAN DARK THEME (FIX TIME DISPLAY) --- */
-
-        /* 1. Khung chính của lịch */
+        /* --- FLATPICKR: CLEAN DARK THEME --- */
         .flatpickr-calendar {
             background-color: #1e1629 !important;
             border: 1px solid rgba(255, 255, 255, 0.1) !important;
             border-radius: 16px !important;
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5) !important;
             padding: 15px !important;
-            width: 340px !important; /* Độ rộng vừa phải */
+            width: 340px !important;
             font-family: 'Manrope', sans-serif !important;
         }
 
-            /* Ẩn mũi tên thừa */
             .flatpickr-calendar:before, .flatpickr-calendar:after {
                 display: none !important;
             }
 
-        /* 2. Header (Tháng/Năm) - ĐÃ CĂN GIỮA */
         .flatpickr-months {
             padding-bottom: 10px !important;
             display: flex !important;
             align-items: center !important;
-            position: relative !important; /* Để định vị các phần tử con */
+            position: relative !important;
         }
 
         .flatpickr-month {
@@ -70,14 +66,13 @@
             flex: 1 !important;
         }
 
-        /* Mũi tên qua lại */
         .flatpickr-prev-month, .flatpickr-next-month {
             fill: #ad92c9 !important;
             padding: 10px !important;
             height: 36px !important;
             width: 36px !important;
             border-radius: 50% !important;
-            position: absolute !important; /* Đặt cố định 2 bên */
+            position: absolute !important;
             top: 0 !important;
             z-index: 10 !important;
         }
@@ -95,24 +90,23 @@
                 fill: #fff !important;
             }
 
-        /* Chữ Tháng Năm (Căn giữa tuyệt đối) */
         .flatpickr-current-month {
             font-size: 16px !important;
             padding-top: 0 !important;
             height: 100% !important;
-            width: 100% !important; /* Chiếm hết chiều rộng */
+            width: 100% !important;
             left: 0 !important;
             right: 0 !important;
             position: absolute !important;
             display: flex !important;
-            justify-content: center !important; /* Căn giữa theo chiều ngang */
-            align-items: center !important; /* Căn giữa theo chiều dọc */
+            justify-content: center !important;
+            align-items: center !important;
         }
 
             .flatpickr-current-month span.cur-month {
                 font-weight: 800 !important;
                 color: #fff !important;
-                margin-right: 5px !important; /* Khoảng cách với năm */
+                margin-right: 5px !important;
             }
 
             .flatpickr-current-month input.cur-year {
@@ -124,7 +118,6 @@
                 vertical-align: initial !important;
             }
 
-        /* 3. Thứ trong tuần */
         .flatpickr-weekdays {
             margin: 5px 0 !important;
         }
@@ -135,7 +128,6 @@
             font-size: 13px !important;
         }
 
-        /* 4. Các ngày */
         .flatpickr-day {
             color: #e2e8f0 !important;
             border-radius: 8px !important;
@@ -145,7 +137,7 @@
             border: 1px solid transparent !important;
             font-weight: 600 !important;
             transition: all 0.2s ease !important;
-            max-width: 42px !important; /* Đảm bảo ô ngày không bị dẹt */
+            max-width: 42px !important;
         }
 
             .flatpickr-day:hover, .flatpickr-day:focus {
@@ -176,40 +168,35 @@
                 cursor: not-allowed;
             }
 
-        /* 5. PHẦN CHỌN GIỜ (TIME PICKER) - ĐÃ SỬA LỖI BỊ CHE */
+        /* TIME PICKER FIX */
         .flatpickr-time {
             border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
             margin-top: 10px !important;
             padding-top: 15px !important;
             padding-bottom: 5px !important;
-            height: auto !important; /* Để chiều cao tự động giãn */
+            height: auto !important;
             line-height: 40px !important;
-            max-height: none !important; /* Bỏ giới hạn chiều cao */
-            overflow: visible !important; /* Cho phép hiển thị phần thừa */
+            max-height: none !important;
+            overflow: visible !important;
         }
 
-            /* Chỉnh các ô input giờ/phút */
-            .flatpickr-time input.flatpickr-hour,
-            .flatpickr-time input.flatpickr-minute {
+            .flatpickr-time input.flatpickr-hour, .flatpickr-time input.flatpickr-minute {
                 background: transparent !important;
                 border: none !important;
                 border-radius: 8px !important;
                 color: #fff !important;
-                font-size: 24px !important; /* Chữ to rõ */
+                font-size: 24px !important;
                 font-weight: 800 !important;
-                height: 50px !important; /* Tăng chiều cao input */
-                line-height: 50px !important; /* Căn giữa chiều dọc */
+                height: 50px !important;
+                line-height: 50px !important;
                 display: inline-block !important;
             }
 
-            /* Hiệu ứng khi hover vào giờ */
-            .flatpickr-time input:hover,
-            .flatpickr-time input:focus {
+            .flatpickr-time input:hover, .flatpickr-time input:focus {
                 background: rgba(255, 255, 255, 0.05) !important;
                 border: none !important;
             }
 
-            /* Dấu hai chấm : */
             .flatpickr-time .flatpickr-time-separator {
                 color: #ad92c9 !important;
                 font-weight: bold !important;
@@ -217,7 +204,6 @@
                 line-height: 50px !important;
             }
 
-            /* AM/PM */
             .flatpickr-time .flatpickr-am-pm {
                 color: #d946ef !important;
                 font-weight: bold !important;
@@ -230,7 +216,6 @@
                     background: rgba(255, 255, 255, 0.05) !important;
                 }
 
-            /* Sửa lỗi mũi tên tăng giảm giờ bị lệch */
             .flatpickr-time .numInputWrapper span.arrowUp:after {
                 border-bottom-color: #fff !important;
                 top: 40% !important;
@@ -240,6 +225,8 @@
                 border-top-color: #fff !important;
                 top: 40% !important;
             }
+
+        /* SCROLLBAR & UTILS */
         ::-webkit-scrollbar {
             width: 8px;
         }
@@ -288,23 +275,21 @@
                 color: #ef4444;
             }
 
-        /* --- QUAN TRỌNG: SỬA LẠI BACKGROUND MÀU TỐI CỐ ĐỊNH --- */
+        /* INPUT STYLES */
         input[type="text"], input[type="email"], input[type="number"], select, textarea, input.flatpickr-input {
-            background-color: #130b1b !important; /* Nền màu tối cố định (không dùng transparent) */
-            border: 1px solid rgba(255, 255, 255, 0.5) !important; /* Viền sáng rõ 50% */
+            background-color: #130b1b !important;
+            border: 1px solid rgba(255, 255, 255, 0.5) !important;
             color: #ffffff !important;
             border-radius: 0.5rem;
             font-weight: 500;
             transition: all 0.2s ease;
         }
 
-            /* Hover sáng hơn */
             input:hover, select:hover, textarea:hover {
                 border-color: rgba(255, 255, 255, 1) !important;
                 background-color: #1a1125 !important;
             }
 
-            /* Focus: Viền tím */
             input:focus, select:focus, textarea:focus {
                 border-color: #d946ef !important;
                 outline: none;
@@ -312,15 +297,12 @@
                 background-color: #1a1125 !important;
             }
 
-        /* Select Icon */
         select {
             background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
             background-position: right 0.5rem center;
             background-repeat: no-repeat;
             background-size: 1.5em 1.5em;
             padding-right: 2.5rem;
-            -webkit-print-color-adjust: exact;
-            print-color-adjust: exact;
             appearance: none;
         }
 
@@ -444,13 +426,8 @@
                         </div>
                         <div class="flex flex-col gap-2">
                             <label class="text-sm font-bold text-white">Ảnh Sự Kiện (Poster/Banner)</label>
-
                             <div class="relative w-full h-64 rounded-xl border-2 border-dashed border-white/20 hover:border-primary hover:bg-white/5 transition-all cursor-pointer group overflow-hidden bg-[#130b1b] shadow-inner" id="uploadBox">
-
-                                <input asp-for="ImageFile" type="file" accept="image/*"
-                                       class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-                                       onchange="previewImage(this)" />
-
+                                <input asp-for="ImageFile" type="file" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" onchange="previewImage(this)" />
                                 <div id="uploadPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center text-text-secondary group-hover:text-white transition-colors pointer-events-none">
                                     <div class="p-4 rounded-full bg-surface-highlight mb-3 group-hover:scale-110 transition-transform shadow-lg border border-white/5 group-hover:border-primary/50">
                                         <span class="material-symbols-outlined text-4xl text-primary">cloud_upload</span>
@@ -458,14 +435,11 @@
                                     <p class="text-sm font-bold">Bấm để tải ảnh lên</p>
                                     <p class="text-xs opacity-60 mt-1">Hỗ trợ JPG, PNG, WEBP (Max 5MB)</p>
                                 </div>
-
                                 <img id="imgPreview" class="absolute inset-0 w-full h-full object-cover hidden transition-opacity duration-300" alt="Preview" />
-
                                 <button type="button" id="btnRemoveImage" onclick="removeImage()" class="absolute top-2 right-2 z-20 bg-black/50 hover:bg-red-500 text-white p-1 rounded-full backdrop-blur-md transition-colors hidden" title="Xóa ảnh">
                                     <span class="material-symbols-outlined text-lg">close</span>
                                 </button>
                             </div>
-
                             <span asp-validation-for="ImageFile" class="text-red-400 text-xs"></span>
                         </div>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -496,32 +470,42 @@
                             <h3 class="text-lg font-bold text-white">Chọn Địa Điểm</h3>
                         </div>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
                             <div class="flex flex-col gap-2">
                                 <label class="text-sm font-bold text-white">Khu vực Trong nhà</label>
                                 <select id="indoorSelect" name="indoorLocation" onchange="onLocationChange()" class="w-full px-4 py-3 text-sm cursor-pointer">
-                                    <option value="" data-price="0">-- Không chọn --</option>
+                                    <option value="" data-price="0" data-address="">-- Không chọn --</option>
                                     @if (ViewBag.IndoorList != null)
                                     {
                                         foreach (var loc in ViewBag.IndoorList)
                                         {
-                                            <option value="@loc.Name" data-price="@loc.PricePerDay">@loc.Name - @loc.PricePerDay.ToString("N0") đ/ngày</option>
+                                            <option value="@loc.Name" data-price="@loc.PricePerDay" data-address="@loc.Address">@loc.Name - @loc.PricePerDay.ToString("N0") đ/ngày</option>
                                         }
                                     }
                                 </select>
+                                <div id="indoorAddressDisplay" class="hidden flex items-start gap-1.5 mt-2 text-xs text-text-secondary bg-white/5 p-2 rounded-lg border border-white/10">
+                                    <span class="material-symbols-outlined text-sm mt-0.5 text-primary">location_on</span>
+                                    <span class="content font-medium text-gray-300"></span>
+                                </div>
                                 <span id="error_indoor" class="text-red-400 text-xs font-bold mt-1 hidden"></span>
                             </div>
+
                             <div class="flex flex-col gap-2">
                                 <label class="text-sm font-bold text-white">Khu vực Ngoài trời</label>
                                 <select id="outdoorSelect" name="outdoorLocation" onchange="onLocationChange()" class="w-full px-4 py-3 text-sm cursor-pointer">
-                                    <option value="" data-price="0">-- Không chọn --</option>
+                                    <option value="" data-price="0" data-address="">-- Không chọn --</option>
                                     @if (ViewBag.OutdoorList != null)
                                     {
                                         foreach (var loc in ViewBag.OutdoorList)
                                         {
-                                            <option value="@loc.Name" data-price="@loc.PricePerDay">@loc.Name - @loc.PricePerDay.ToString("N0") đ/ngày</option>
+                                            <option value="@loc.Name" data-price="@loc.PricePerDay" data-address="@loc.Address">@loc.Name - @loc.PricePerDay.ToString("N0") đ/ngày</option>
                                         }
                                     }
                                 </select>
+                                <div id="outdoorAddressDisplay" class="hidden flex items-start gap-1.5 mt-2 text-xs text-text-secondary bg-white/5 p-2 rounded-lg border border-white/10">
+                                    <span class="material-symbols-outlined text-sm mt-0.5 text-[#0bda73]">location_on</span>
+                                    <span class="content font-medium text-gray-300"></span>
+                                </div>
                                 <span id="error_outdoor" class="text-red-400 text-xs font-bold mt-1 hidden"></span>
                             </div>
                         </div>
@@ -600,14 +584,47 @@
     <script>
         // 1. Date Header
         const dateElement = document.getElementById('current-date');
-        // Định dạng ngày giờ Việt Nam
         const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
         dateElement.textContent = new Date().toLocaleDateString('vi-VN', options);
 
         // 2. Flatpickr
         document.addEventListener("DOMContentLoaded", function () {
-            var startPicker = flatpickr("#startDate", { enableTime: true, dateFormat: "Y-m-d H:i", minDate: "today", disableMobile: "true", onChange: function(selectedDates, dateStr) { endPicker.set('minDate', dateStr); onLocationChange(); } });
-            var endPicker = flatpickr("#endDate", { enableTime: true, dateFormat: "Y-m-d H:i", minDate: "today", disableMobile: "true", onChange: function() { onLocationChange(); } });
+            const commonConfig = {
+                enableTime: true,
+                dateFormat: "Y-m-d H:i",
+                altInput: true,
+                altFormat: "l, d/m/Y lúc H:i",
+                time_24hr: true,
+                minDate: "today",
+                disableMobile: "true",
+                animate: true,
+                locale: {
+                    firstDayOfWeek: 1,
+                    weekdays: {
+                        shorthand: ["CN", "T2", "T3", "T4", "T5", "T6", "T7"],
+                        longhand: ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"]
+                    },
+                    months: {
+                        shorthand: ["Th1", "Th2", "Th3", "Th4", "Th5", "Th6", "Th7", "Th8", "Th9", "Th10", "Th11", "Th12"],
+                        longhand: ["Tháng 1", "Tháng 2", "Tháng 3", "Tháng 4", "Tháng 5", "Tháng 6", "Tháng 7", "Tháng 8", "Tháng 9", "Tháng 10", "Tháng 11", "Tháng 12"]
+                    }
+                }
+            };
+
+            var startPicker = flatpickr("#startDate", {
+                ...commonConfig,
+                onChange: function(selectedDates, dateStr) {
+                    endPicker.set('minDate', dateStr);
+                    onLocationChange();
+                }
+            });
+
+            var endPicker = flatpickr("#endDate", {
+                ...commonConfig,
+                onChange: function() {
+                    onLocationChange();
+                }
+            });
         });
 
         // 3. Schedule Logic
@@ -619,6 +636,7 @@
 
         // 4. Live Monitor
         function onLocationChange() { updatePrice(); checkLiveStatus(); }
+
         function checkLiveStatus() {
             var s = document.getElementById("startDate").value;
             var e = document.getElementById("endDate").value;
@@ -669,12 +687,19 @@
         function showError(id, errId, msg) { document.getElementById(errId).style.display = "block"; document.getElementById(errId).innerText = msg; document.getElementById(id).classList.add("border-red-500"); }
         function resetErrorUI(id, errId) { document.getElementById(errId).style.display = "none"; document.getElementById(id).classList.remove("border-red-500"); }
 
-        // 5. Price
+        // 5. Price & Address Logic
         function updatePrice() {
-            var iSel = document.getElementById("indoorSelect"); var oSel = document.getElementById("outdoorSelect");
+            var iSel = document.getElementById("indoorSelect");
+            var oSel = document.getElementById("outdoorSelect");
+
+            // --- HIỂN THỊ ĐỊA CHỈ ---
+            showAddress(iSel, "indoorAddressDisplay");
+            showAddress(oSel, "outdoorAddressDisplay");
+
             var iP = parseFloat(iSel.options[iSel.selectedIndex].getAttribute("data-price")) || 0;
             var oP = parseFloat(oSel.options[oSel.selectedIndex].getAttribute("data-price")) || 0;
-            var sVal = document.getElementById("startDate").value; var eVal = document.getElementById("endDate").value;
+            var sVal = document.getElementById("startDate").value;
+            var eVal = document.getElementById("endDate").value;
             var days = 1;
             if (sVal && eVal) { var d1 = new Date(sVal); var d2 = new Date(eVal); if (d2 > d1) { var diff = Math.abs(d2 - d1); days = Math.ceil(diff / (1000 * 60 * 60 * 24)); } }
             var rental = (iP + oP) * days;
@@ -686,7 +711,22 @@
             document.getElementById("ticketPriceDisplay").innerText = Math.round(pricePerTicket).toLocaleString('vi-VN') + " VNĐ / Vé";
             document.getElementById("ticketPriceHidden").value = pricePerTicket;
         }
-                function previewImage(input) {
+
+        function showAddress(selectElement, displayElementId) {
+            var displayDiv = document.getElementById(displayElementId);
+            var selectedOption = selectElement.options[selectElement.selectedIndex];
+            var address = selectedOption.getAttribute("data-address");
+
+            if (address && address.trim() !== "") {
+                displayDiv.classList.remove("hidden");
+                displayDiv.querySelector(".content").innerText = address;
+            } else {
+                displayDiv.classList.add("hidden");
+            }
+        }
+
+        // 6. Image Preview
+        function previewImage(input) {
             var placeholder = document.getElementById('uploadPlaceholder');
             var preview = document.getElementById('imgPreview');
             var box = document.getElementById('uploadBox');
@@ -694,21 +734,14 @@
 
             if (input.files && input.files[0]) {
                 var reader = new FileReader();
-
                 reader.onload = function (e) {
-                    // Gán nguồn ảnh
                     preview.src = e.target.result;
-
-                    // Hiện ảnh, ẩn placeholder
                     preview.classList.remove('hidden');
                     placeholder.classList.add('hidden');
                     btnRemove.classList.remove('hidden');
-
-                    // Đổi viền thành nét liền (solid) cho đẹp
                     box.classList.remove('border-dashed');
                     box.classList.add('border-solid', 'border-primary');
                 }
-
                 reader.readAsDataURL(input.files[0]);
             }
         }
@@ -720,63 +753,14 @@
             var box = document.getElementById('uploadBox');
             var btnRemove = document.getElementById('btnRemoveImage');
 
-            // Reset giá trị input
             input.value = "";
-
-            // Ẩn ảnh, hiện placeholder
             preview.src = "";
             preview.classList.add('hidden');
             placeholder.classList.remove('hidden');
             btnRemove.classList.add('hidden');
-
-            // Trả lại viền nét đứt
             box.classList.add('border-dashed');
             box.classList.remove('border-solid', 'border-primary');
-            }
-                    // Thay thế đoạn script cũ
-        document.addEventListener("DOMContentLoaded", function () {
-            const commonConfig = {
-                enableTime: true,
-                dateFormat: "Y-m-d H:i",
-
-                // Cấu hình hiển thị đẹp
-                altInput: true,
-                altFormat: "l, d/m/Y lúc H:i", // VD: Thứ Ba, 14/01/2026 lúc 12:00
-
-                time_24hr: true, // Dùng chế độ 24h (00:00 - 23:59) cho chuyên nghiệp
-                minDate: "today",
-                disableMobile: "true",
-                animate: true,
-
-                // Việt hóa
-                locale: {
-                    firstDayOfWeek: 1,
-                    weekdays: {
-                        shorthand: ["CN", "T2", "T3", "T4", "T5", "T6", "T7"],
-                        longhand: ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"]
-                    },
-                    months: {
-                        shorthand: ["Th1", "Th2", "Th3", "Th4", "Th5", "Th6", "Th7", "Th8", "Th9", "Th10", "Th11", "Th12"],
-                        longhand: ["Tháng 1", "Tháng 2", "Tháng 3", "Tháng 4", "Tháng 5", "Tháng 6", "Tháng 7", "Tháng 8", "Tháng 9", "Tháng 10", "Tháng 11", "Tháng 12"]
-                    }
-                }
-            };
-
-            var startPicker = flatpickr("#startDate", {
-                ...commonConfig,
-                onChange: function(selectedDates, dateStr) {
-                    endPicker.set('minDate', dateStr); // Ngày kết thúc phải sau ngày bắt đầu
-                    onLocationChange();
-                }
-            });
-
-            var endPicker = flatpickr("#endDate", {
-                ...commonConfig,
-                onChange: function() {
-                    onLocationChange();
-                }
-            });
-        });
+        }
     </script>
 </body>
 </html>

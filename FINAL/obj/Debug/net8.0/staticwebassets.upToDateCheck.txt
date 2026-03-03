@@ -1,6 +1,11 @@
 wwwroot\css\site.css
 wwwroot\favicon.ico
+wwwroot\images\events\305f925c-0ed9-407b-aa47-fba93f7b5bae.png
+wwwroot\images\events\99d34108-c080-4ce5-86b4-3cb0e32f5867.jpg
+wwwroot\images\events\9ae36571-4a6d-4678-8083-171575ea35b1.png
+wwwroot\images\events\a7deae1a-de31-418d-b22f-0e5369e1f6d7.jpg
 wwwroot\images\events\ac42f16e-effe-42a0-8c91-9a111f948e48.jpg
+wwwroot\images\events\c9e6e14f-d3fc-4c0c-8768-3edf2f03bbff.jpg
 wwwroot\images\events\ef0c6f8d-4646-4273-a6da-550fd362be9e.jpg
 wwwroot\images\events\efece6f4-e818-4b43-a343-88f45a5523fa.jpg
 wwwroot\img\QR1.jpg

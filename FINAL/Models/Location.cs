@@ -10,6 +10,9 @@ namespace FINAL.Models
         [Required(ErrorMessage = "Vui lòng nhập tên địa điểm")]
         [Display(Name = "Tên địa điểm")]
         public string Name { get; set; }
+        [Required(ErrorMessage = "Vui lòng nhập địa chỉ cụ thể")]
+        [Display(Name = "Địa chỉ cụ thể")]
+        public string Address { get; set; }
 
         [Required]
         [Display(Name = "Loại khu vực")]

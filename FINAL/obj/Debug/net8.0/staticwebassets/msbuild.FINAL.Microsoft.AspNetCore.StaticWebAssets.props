@@ -54,6 +54,78 @@
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
       <OriginalItemSpec>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\FINAL.mfqn8rgot2.bundle.scp.css'))</OriginalItemSpec>
     </StaticWebAsset>
+    <StaticWebAsset Include="$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\images\events\305f925c-0ed9-407b-aa47-fba93f7b5bae.png'))">
+      <SourceType>Package</SourceType>
+      <SourceId>FINAL</SourceId>
+      <ContentRoot>$(MSBuildThisFileDirectory)..\staticwebassets\</ContentRoot>
+      <BasePath>_content/FINAL</BasePath>
+      <RelativePath>images/events/305f925c-0ed9-407b-aa47-fba93f7b5bae.png</RelativePath>
+      <AssetKind>All</AssetKind>
+      <AssetMode>All</AssetMode>
+      <AssetRole>Primary</AssetRole>
+      <RelatedAsset></RelatedAsset>
+      <AssetTraitName></AssetTraitName>
+      <AssetTraitValue></AssetTraitValue>
+      <Fingerprint>p8uenrxc1r</Fingerprint>
+      <Integrity>mWMw8DtLgnwhWsxawDr+3wIAngNeKI6Eh0CnT1WuIMA=</Integrity>
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      <OriginalItemSpec>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\images\events\305f925c-0ed9-407b-aa47-fba93f7b5bae.png'))</OriginalItemSpec>
+    </StaticWebAsset>
+    <StaticWebAsset Include="$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\images\events\99d34108-c080-4ce5-86b4-3cb0e32f5867.jpg'))">
+      <SourceType>Package</SourceType>
+      <SourceId>FINAL</SourceId>
+      <ContentRoot>$(MSBuildThisFileDirectory)..\staticwebassets\</ContentRoot>
+      <BasePath>_content/FINAL</BasePath>
+      <RelativePath>images/events/99d34108-c080-4ce5-86b4-3cb0e32f5867.jpg</RelativePath>
+      <AssetKind>All</AssetKind>
+      <AssetMode>All</AssetMode>
+      <AssetRole>Primary</AssetRole>
+      <RelatedAsset></RelatedAsset>
+      <AssetTraitName></AssetTraitName>
+      <AssetTraitValue></AssetTraitValue>
+      <Fingerprint>swdrcgsqzx</Fingerprint>
+      <Integrity>1HQfL6MsqiC++4wOw3x9dPj3F4OCI6yYL6osP1y3KuE=</Integrity>
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      <OriginalItemSpec>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\images\events\99d34108-c080-4ce5-86b4-3cb0e32f5867.jpg'))</OriginalItemSpec>
+    </StaticWebAsset>
+    <StaticWebAsset Include="$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\images\events\9ae36571-4a6d-4678-8083-171575ea35b1.png'))">
+      <SourceType>Package</SourceType>
+      <SourceId>FINAL</SourceId>
+      <ContentRoot>$(MSBuildThisFileDirectory)..\staticwebassets\</ContentRoot>
+      <BasePath>_content/FINAL</BasePath>
+      <RelativePath>images/events/9ae36571-4a6d-4678-8083-171575ea35b1.png</RelativePath>
+      <AssetKind>All</AssetKind>
+      <AssetMode>All</AssetMode>
+      <AssetRole>Primary</AssetRole>
+      <RelatedAsset></RelatedAsset>
+      <AssetTraitName></AssetTraitName>
+      <AssetTraitValue></AssetTraitValue>
+      <Fingerprint>p8uenrxc1r</Fingerprint>
+      <Integrity>mWMw8DtLgnwhWsxawDr+3wIAngNeKI6Eh0CnT1WuIMA=</Integrity>
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      <OriginalItemSpec>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\images\events\9ae36571-4a6d-4678-8083-171575ea35b1.png'))</OriginalItemSpec>
+    </StaticWebAsset>
+    <StaticWebAsset Include="$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\images\events\a7deae1a-de31-418d-b22f-0e5369e1f6d7.jpg'))">
+      <SourceType>Package</SourceType>
+      <SourceId>FINAL</SourceId>
+      <ContentRoot>$(MSBuildThisFileDirectory)..\staticwebassets\</ContentRoot>
+      <BasePath>_content/FINAL</BasePath>
+      <RelativePath>images/events/a7deae1a-de31-418d-b22f-0e5369e1f6d7.jpg</RelativePath>
+      <AssetKind>All</AssetKind>
+      <AssetMode>All</AssetMode>
+      <AssetRole>Primary</AssetRole>
+      <RelatedAsset></RelatedAsset>
+      <AssetTraitName></AssetTraitName>
+      <AssetTraitValue></AssetTraitValue>
+      <Fingerprint>swdrcgsqzx</Fingerprint>
+      <Integrity>1HQfL6MsqiC++4wOw3x9dPj3F4OCI6yYL6osP1y3KuE=</Integrity>
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      <OriginalItemSpec>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\images\events\a7deae1a-de31-418d-b22f-0e5369e1f6d7.jpg'))</OriginalItemSpec>
+    </StaticWebAsset>
     <StaticWebAsset Include="$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\images\events\ac42f16e-effe-42a0-8c91-9a111f948e48.jpg'))">
       <SourceType>Package</SourceType>
       <SourceId>FINAL</SourceId>
@@ -71,6 +143,24 @@
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
       <OriginalItemSpec>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\images\events\ac42f16e-effe-42a0-8c91-9a111f948e48.jpg'))</OriginalItemSpec>
+    </StaticWebAsset>
+    <StaticWebAsset Include="$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\images\events\c9e6e14f-d3fc-4c0c-8768-3edf2f03bbff.jpg'))">
+      <SourceType>Package</SourceType>
+      <SourceId>FINAL</SourceId>
+      <ContentRoot>$(MSBuildThisFileDirectory)..\staticwebassets\</ContentRoot>
+      <BasePath>_content/FINAL</BasePath>
+      <RelativePath>images/events/c9e6e14f-d3fc-4c0c-8768-3edf2f03bbff.jpg</RelativePath>
+      <AssetKind>All</AssetKind>
+      <AssetMode>All</AssetMode>
+      <AssetRole>Primary</AssetRole>
+      <RelatedAsset></RelatedAsset>
+      <AssetTraitName></AssetTraitName>
+      <AssetTraitValue></AssetTraitValue>
+      <Fingerprint>swdrcgsqzx</Fingerprint>
+      <Integrity>1HQfL6MsqiC++4wOw3x9dPj3F4OCI6yYL6osP1y3KuE=</Integrity>
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      <OriginalItemSpec>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\images\events\c9e6e14f-d3fc-4c0c-8768-3edf2f03bbff.jpg'))</OriginalItemSpec>
     </StaticWebAsset>
     <StaticWebAsset Include="$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\images\events\ef0c6f8d-4646-4273-a6da-550fd362be9e.jpg'))">
       <SourceType>Package</SourceType>

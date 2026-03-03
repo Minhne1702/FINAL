@@ -10,7 +10,7 @@ using System;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Http; // Thêm để dùng IFormFile
+using Microsoft.AspNetCore.Http;
 
 namespace FINAL.Controllers
 {
@@ -41,11 +41,10 @@ namespace FINAL.Controllers
         }
 
         // ==================================================================================
-        // 2. XỬ LÝ ĐẶT VÉ (POST) - ĐÃ SỬA LOGIC TRẠNG THÁI
+        // 2. XỬ LÝ ĐẶT VÉ (POST) - ĐÃ SỬA LẠI LOGIC: CHỈ CASH LÀ PENDING
         // ==================================================================================
         [HttpPost]
         [ValidateAntiForgeryToken]
-        // Thêm tham số paymentProof để nhận ảnh upload
         public async Task<IActionResult> Create(int eventId, int quantity, string paymentMethod, IFormFile paymentProof)
         {
             var user = await _userManager.GetUserAsync(User);
@@ -70,27 +69,14 @@ namespace FINAL.Controllers
 
             decimal totalPrice = @event.TicketPrice * quantity;
 
-            // >>>>>>> START: LOGIC XÉT TRẠNG THÁI (STATUS) >>>>>>>
-            string setStatus = "Pending"; // Mặc định là chưa trả (Cash)
+            // >>>>>>> START: LOGIC TRẠNG THÁI (ĐÚNG YÊU CẦU CỦA BẠN) >>>>>>>
+            string setStatus = "Paid"; // Mặc định là PAID (cho MomoQR và PayPal)
 
-            if (paymentMethod == "MomoQR")
+            if (paymentMethod == "Cash")
             {
-                // Nếu quét QR và up ảnh -> Coi như đã trả
-                setStatus = "Paid";
-
-                // (Nếu muốn lưu ảnh vào server thì viết code xử lý paymentProof ở đây)
+                setStatus = "Pending"; // Chỉ Tiền mặt là Pending
             }
-            else if (paymentMethod == "PayPal")
-            {
-                // PayPal bắt đầu là Pending, khi callback thành công mới đổi thành Paid
-                setStatus = "Pending";
-            }
-            else // Cash
-            {
-                // Tiền mặt -> Pending
-                setStatus = "Pending";
-            }
-            // <<<<<<< END: LOGIC XÉT TRẠNG THÁI <<<<<<<
+            // <<<<<<< END: LOGIC TRẠNG THÁI <<<<<<<
 
             var booking = new Booking
             {
@@ -99,7 +85,7 @@ namespace FINAL.Controllers
                 Quantity = quantity,
                 PaymentMethod = paymentMethod,
                 BookingDate = DateTime.Now,
-                Status = setStatus, // Gán trạng thái đã tính ở trên
+                Status = setStatus, // Gán trạng thái theo logic trên
                 TotalPrice = totalPrice
             };
 
@@ -114,7 +100,8 @@ namespace FINAL.Controllers
                 return RedirectToAction("Details", "Events", new { id = eventId });
             }
 
-            // XỬ LÝ PAYPAL (Chuyển hướng)
+            // XỬ LÝ PAYPAL (Chuyển hướng nếu chọn PayPal)
+            // Lưu ý: Dù đã set Paid ở trên, vẫn phải chuyển hướng để user thực hiện thao tác
             if (paymentMethod == "PayPal")
             {
                 string paypalBaseUrl = "https://www.sandbox.paypal.com/cgi-bin/webscr";
@@ -131,6 +118,8 @@ namespace FINAL.Controllers
             }
 
             // GỬI EMAIL (Cho QR và Cash)
+            // Nếu là MomoQR (Paid) -> Gửi mail vé thành công
+            // Nếu là Cash (Pending) -> Gửi mail xác nhận đặt chỗ
             await SendTicketEmail(user, booking, @event);
 
             if (booking.Status == "Paid")
@@ -139,7 +128,7 @@ namespace FINAL.Controllers
             }
             else
             {
-                TempData["Success"] = "Đặt vé thành công! Vui lòng thanh toán để nhận vé chính thức.";
+                TempData["Success"] = "Đặt vé thành công! Vui lòng thanh toán để hoàn tất.";
             }
 
             return RedirectToAction("MyTickets");
@@ -158,15 +147,14 @@ namespace FINAL.Controllers
 
             if (booking == null || booking.CustomerId != user.Id) return NotFound();
 
-            if (booking.Status == "Pending")
-            {
-                booking.Status = "Paid"; // Cập nhật thành Paid
-                booking.PaymentMethod = "PayPal";
-                await _context.SaveChangesAsync();
+            // Vì ở Create đã set là Paid rồi, nên vào đây ta chỉ cần đảm bảo gửi mail thôi
+            // (Hoặc cập nhật lại trạng thái cho chắc chắn nếu logic thay đổi sau này)
+            booking.Status = "Paid";
+            booking.PaymentMethod = "PayPal";
+            await _context.SaveChangesAsync();
 
-                // Gửi mail xác nhận PayPal
-                await SendTicketEmail(user, booking, booking.Event);
-            }
+            // Gửi mail xác nhận PayPal
+            await SendTicketEmail(user, booking, booking.Event);
 
             TempData["Success"] = "Thanh toán PayPal thành công!";
             return RedirectToAction("MyTickets");
@@ -188,13 +176,33 @@ namespace FINAL.Controllers
         }
 
         // ============================================================
-        // HÀM GỬI EMAIL (ĐÃ CẬP NHẬT TIÊU ĐỀ DỰA TRÊN TRẠNG THÁI)
+        // HÀM GỬI EMAIL (LẤY ĐỊA CHỈ TỪ DB)
         // ============================================================
         private async Task SendTicketEmail(ApplicationUser user, Booking booking, Event @event)
         {
             try
             {
-                // 1. Lịch trình
+                // 1. LẤY ĐỊA CHỈ CỤ THỂ TỪ DB
+                string fullAddress = "Đang cập nhật";
+                if (!string.IsNullOrEmpty(@event.Location))
+                {
+                    var locNames = @event.Location.Split(new[] { " & ", "," }, StringSplitOptions.RemoveEmptyEntries)
+                                                  .Select(x => x.Trim()).ToList();
+
+                    // Truy vấn bảng Locations để lấy địa chỉ
+                    var addresses = await _context.Locations
+                                            .Where(x => locNames.Contains(x.Name))
+                                            .Select(x => x.Address)
+                                            .Where(x => !string.IsNullOrEmpty(x))
+                                            .ToListAsync();
+
+                    if (addresses.Any())
+                    {
+                        fullAddress = string.Join(" - ", addresses);
+                    }
+                }
+
+                // 2. Lịch trình
                 var sbSchedule = new StringBuilder();
                 if (@event.Schedule != null && @event.Schedule.Any())
                 {
@@ -215,27 +223,25 @@ namespace FINAL.Controllers
                     sbSchedule.Append("<div style='margin-top: 20px; text-align: center; color: #666; font-style: italic;'>Chưa có lịch trình chi tiết.</div>");
                 }
 
-                // 2. Dịch vụ
+                // 3. Dịch vụ
                 string servicesHtml = string.IsNullOrEmpty(@event.Services)
                     ? "<span style='color: #6c587c; font-style: italic;'>Không bao gồm dịch vụ</span>"
                     : string.Join(", ", @event.Services.Split(',').Select(s => $"<span style='color: #ffffff; background-color: #362348; padding: 2px 6px; border-radius: 4px; font-size: 12px; margin-right: 4px;'>{s.Trim()}</span>"));
 
-                // 3. Tiêu đề Email dựa trên Status và PaymentMethod
+                // 4. TIÊU ĐỀ EMAIL DỰA TRÊN LOGIC THANH TOÁN
                 string titleHeader;
-                if (booking.PaymentMethod == "PayPal" && booking.Status == "Paid")
+
+                // Nếu đã PAID (PayPal HOẶC MomoQR)
+                if (booking.Status == "Paid")
                 {
-                    titleHeader = "THANH TOÁN PAYPAL THÀNH CÔNG!";
-                }
-                else if (booking.PaymentMethod == "MomoQR") // QR Code -> Paid
-                {
-                    titleHeader = "THANH TOÁN QR THÀNH CÔNG!";
+                    titleHeader = "VÉ ĐIỆN TỬ - THANH TOÁN THÀNH CÔNG!";
                 }
                 else // Cash (Pending)
                 {
                     titleHeader = "XÁC NHẬN ĐẶT VÉ (CHƯA THANH TOÁN)";
                 }
 
-                string subject = $"[EVENT MASTER] Vé điện tử: {@event.Title} (#{booking.Id})";
+                string subject = $"[EVENT MASTER] Thông báo vé: {@event.Title} (#{booking.Id})";
 
                 string body = $@"
                 <!DOCTYPE html>
@@ -257,10 +263,10 @@ namespace FINAL.Controllers
                                             <h1 style='color: #0bda73; margin: 0 0 20px 0; font-size: 24px; text-align: center; text-transform: uppercase; letter-spacing: 1px;'>{titleHeader}</h1>
                                             <p style='color: #ad92c9; font-size: 15px; line-height: 24px; margin: 0 0 30px 0; text-align: center;'>
                                                 Xin chào <strong style='color: #ffffff;'>{user.FullName ?? user.UserName}</strong>,<br>
-                                                Vé tham dự sự kiện của bạn đã được xác nhận.
+                                                Thông tin vé của bạn như sau:
                                             </p>
 
-                                            <div style='background-color: #2d213f; border-radius: 12px; border: 1px solid #660fbd; padding: 25px;'>
+                                            <div style='background-color: #2d1f3f; border-radius: 12px; border: 1px solid #660fbd; padding: 25px;'>
                                                 <table border='0' cellpadding='6' cellspacing='0' width='100%'>
                                                     <tr>
                                                         <td style='color: #ad92c9; font-size: 14px;' width='30%'>Sự kiện:</td>
@@ -273,6 +279,10 @@ namespace FINAL.Controllers
                                                     <tr>
                                                         <td style='color: #ad92c9; font-size: 14px;'>Địa điểm:</td>
                                                         <td style='color: #ffffff; font-size: 14px;'>{@event.Location}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td style='color: #ad92c9; font-size: 14px; vertical-align: top;'>Địa chỉ:</td>
+                                                        <td style='color: #ffffff; font-size: 14px; font-style: italic;'>{fullAddress}</td>
                                                     </tr>
                                                     <tr>
                                                         <td style='color: #ad92c9; font-size: 14px;'>Dịch vụ:</td>

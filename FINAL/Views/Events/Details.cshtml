@@ -1,13 +1,43 @@
-﻿@model FINAL.Models.Event
+﻿@using FINAL.Data
+@inject ApplicationDbContext _context
+@model FINAL.Models.Event
 
 @{
     ViewData["Title"] = Model.Title + " - Event Master";
     Layout = null;
 
-    // Tính toán số liệu vé
+    // 1. Tính toán số liệu vé
     int sold = Model.Bookings?.Where(b => b.Status == "Paid").Sum(b => b.Quantity) ?? 0;
     int remaining = Model.NumberOfTickets - sold;
     int progress = (Model.NumberOfTickets > 0) ? (sold * 100 / Model.NumberOfTickets) : 0;
+
+    // 2. LOGIC MỚI: Lấy địa chỉ cụ thể từ tên địa điểm
+    string displayAddress = "";
+    if (!string.IsNullOrEmpty(Model.Location))
+    {
+        try
+        {
+            // Tách chuỗi "Sảnh A & Sân B" thành danh sách tên
+            var locNames = Model.Location.Split(new[] { " & ", "," }, StringSplitOptions.RemoveEmptyEntries)
+                                         .Select(x => x.Trim()).ToList();
+
+            // Truy vấn DB tìm địa chỉ tương ứng
+            var addresses = _context.Locations
+                                    .Where(x => locNames.Contains(x.Name))
+                                    .Select(x => x.Address)
+                                    .Where(x => !string.IsNullOrEmpty(x))
+                                    .ToList();
+
+            if (addresses.Any())
+            {
+                displayAddress = string.Join(" - ", addresses);
+            }
+        }
+        catch
+        {
+            // Bỏ qua lỗi nếu DB chưa sẵn sàng
+        }
+    }
 }
 
 <!DOCTYPE html>
@@ -79,29 +109,24 @@
         details[open] > summary ~ * {
             animation: slideDown 0.3s ease-in-out;
         }
+
         @@keyframes slideDown {
-            from
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
 
-        {
-            opacity: 0;
-            transform: translateY(-10px);
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        }
-
-        /* Input Number Style */
-        input[type=number]::-webkit-inner-spin-button,
-        input[type=number]::-webkit-outer-spin-button {
+        input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button {
             -webkit-appearance: none;
             margin: 0;
         }
 
-        /* Ẩn trên Firefox */
         input[type=number] {
             -moz-appearance: textfield;
         }
@@ -182,9 +207,16 @@
                                 <span class="material-symbols-outlined text-primary">calendar_today</span>
                                 <span class="font-bold">@Model.StartDate.ToString("HH:mm - dd/MM/yyyy")</span>
                             </div>
-                            <div class="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10">
-                                <span class="material-symbols-outlined text-red-400">location_on</span>
-                                <span class="font-bold">@(string.IsNullOrEmpty(Model.Location) ? "Chưa cập nhật" : Model.Location)</span>
+
+                            <div class="flex items-center gap-3 px-4 py-2 rounded-full bg-white/5 border border-white/10 max-w-full">
+                                <span class="material-symbols-outlined text-red-400 text-2xl">location_on</span>
+                                <div class="flex flex-col overflow-hidden">
+                                    <span class="font-bold truncate">@(string.IsNullOrEmpty(Model.Location) ? "Chưa cập nhật" : Model.Location)</span>
+                                    @if (!string.IsNullOrEmpty(displayAddress))
+                                    {
+                                        <span class="text-xs text-text-secondary font-medium truncate" title="@displayAddress">@displayAddress</span>
+                                    }
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -298,7 +330,7 @@
                                                 <div class="flex items-center gap-3">
                                                     <span class="material-symbols-outlined text-pink-500">qr_code_2</span> <span class="text-sm font-bold text-white">Quét mã QR Ngân Hàng</span>
                                                 </div>
-                                                <input type="radio" name="paymentMethod" value="MomoQR" class="text-primary bg-transparent border-gray-500 focus:ring-0" onchange="togglePaymentMethod(this.value)" />
+                                                <input type="radio" name="paymentMethod" value="Chuyển khoản QR" class="text-primary bg-transparent border-gray-500 focus:ring-0" onchange="togglePaymentMethod(this.value)" />
                                             </label>
 
                                             <label class="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10 hover:border-primary/50 cursor-pointer transition-all has-[:checked]:bg-primary/10 has-[:checked]:border-primary">
@@ -324,12 +356,12 @@
 
                                             <input type="file" name="paymentProof" id="paymentProof" accept="image/*"
                                                    class="block w-full text-sm text-gray-400
-                                   file:mr-4 file:py-2 file:px-4
-                                   file:rounded-full file:border-0
-                                   file:text-xs file:font-semibold
-                                   file:bg-primary file:text-white
-                                   hover:file:bg-primary-hover
-                                   cursor-pointer bg-black/20 rounded-lg border border-white/10"
+                                                          file:mr-4 file:py-2 file:px-4
+                                                          file:rounded-full file:border-0
+                                                          file:text-xs file:font-semibold
+                                                          file:bg-primary file:text-white
+                                                          hover:file:bg-primary-hover
+                                                          cursor-pointer bg-black/20 rounded-lg border border-white/10"
                                                    onchange="checkUpload()" />
 
                                             <p class="text-[10px] text-gray-500 italic">Vui lòng tải ảnh lên để xác nhận thanh toán.</p>
@@ -393,24 +425,18 @@
             var t = p * q;
             document.getElementById('total').innerText = t.toLocaleString('vi-VN') + ' đ';
         }
-            function togglePaymentMethod(method) {
+        function togglePaymentMethod(method) {
             const qrArea = document.getElementById('qr-payment-area');
             const submitBtn = document.getElementById('submitBtn');
             const btnText = document.getElementById('btnText');
             const fileInput = document.getElementById('paymentProof');
 
-            if (method === 'MomoQR') {
-                // 1. Hiện khung QR
+            if (method === 'Chuyển khoản QR') {
                 qrArea.classList.remove('hidden');
-
-                // 2. Reset input file (nếu người dùng chuyển qua chuyển lại)
                 fileInput.value = "";
-
-                // 3. Khóa nút submit và đổi text
                 submitBtn.disabled = true;
                 btnText.innerText = "Vui lòng tải ảnh biên lai...";
             } else {
-                // Ẩn QR, Mở khóa nút cho Tiền mặt / PayPal
                 qrArea.classList.add('hidden');
                 submitBtn.disabled = false;
                 btnText.innerText = "Thanh toán ngay";
@@ -422,13 +448,11 @@
             const submitBtn = document.getElementById('submitBtn');
             const btnText = document.getElementById('btnText');
 
-            // Nếu đã chọn file -> Mở khóa nút
             if (fileInput.files.length > 0) {
                 submitBtn.disabled = false;
                 btnText.innerText = "Tôi đã chuyển khoản";
                 submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
             } else {
-                // Nếu xóa file -> Khóa lại
                 submitBtn.disabled = true;
                 btnText.innerText = "Vui lòng tải ảnh biên lai...";
                 submitBtn.classList.add('opacity-50', 'cursor-not-allowed');

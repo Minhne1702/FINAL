@@ -203,7 +203,7 @@ namespace FINAL.Controllers
                 .FirstOrDefaultAsync(m => m.Id == id);
             if (@event == null) return NotFound();
 
-            await LoadFormData(); // Load Dropdown
+            await LoadFormData(id); // Load Dropdown
 
             // --- TÍNH GIÁ PHÒNG HIỆN TẠI ĐỂ GỬI SANG VIEW (HỖ TRỢ JS) ---
             decimal currentRoomPrice = 0;
@@ -386,26 +386,49 @@ namespace FINAL.Controllers
                 }
             }
 
-            await LoadFormData();
+            await LoadFormData(id);
             // Gửi lại giá phòng cũ để JS tính toán nếu validate fail
             ViewBag.CurrentRoomPrice = locationCost;
             return View(@event);
         }
 
-        private async Task LoadFormData()
+        private async Task LoadFormData(int? excludeEventId = null)
         {
+            // 1. Lấy danh sách địa điểm
             var locations = await _context.Locations.Where(l => l.IsActive).ToListAsync();
             ViewBag.IndoorList = locations.Where(x => x.Type == "Indoor").OrderBy(x => x.PricePerDay).ToList();
             ViewBag.OutdoorList = locations.Where(x => x.Type == "Outdoor").OrderBy(x => x.PricePerDay).ToList();
 
+            // 2. Lấy các sự kiện đang diễn ra ngay lúc này (Active Events)
             var now = DateTime.Now;
-            var activeEvents = await _context.Events.AsNoTracking().Where(e => e.IsActive).Where(e => e.StartDate <= now && e.EndDate >= now).ToListAsync();
+            var activeEventsQuery = _context.Events.AsNoTracking()
+                .Where(e => e.IsActive)
+                .Where(e => e.StartDate <= now && e.EndDate >= now);
+
+            // [QUAN TRỌNG] Nếu đang Edit (có excludeEventId), loại bỏ sự kiện đó ra khỏi danh sách check
+            if (excludeEventId.HasValue)
+            {
+                activeEventsQuery = activeEventsQuery.Where(e => e.Id != excludeEventId.Value);
+            }
+
+            var activeEvents = await activeEventsQuery.ToListAsync();
+
+            // 3. Xây dựng dữ liệu Monitor
             var monitor = new ManagerDashboardViewModel();
             foreach (var loc in locations)
             {
+                // Check xem địa điểm này có nằm trong sự kiện nào đang chạy không
                 var busyEvent = activeEvents.FirstOrDefault(e => e.Location.Contains(loc.Name));
-                var status = new LocationStatus { Name = loc.Name, IsBusy = busyEvent != null, CurrentEvent = busyEvent?.Title };
-                if (loc.Type == "Indoor") monitor.IndoorLocations.Add(status); else monitor.OutdoorLocations.Add(status);
+
+                var status = new LocationStatus
+                {
+                    Name = loc.Name,
+                    IsBusy = busyEvent != null,
+                    CurrentEvent = busyEvent?.Title
+                };
+
+                if (loc.Type == "Indoor") monitor.IndoorLocations.Add(status);
+                else monitor.OutdoorLocations.Add(status);
             }
             ViewBag.MonitorData = monitor;
         }
@@ -453,9 +476,19 @@ namespace FINAL.Controllers
         private bool EventExists(int id) { return _context.Events.Any(e => e.Id == id); }
 
         [HttpGet]
-        public async Task<IActionResult> CheckAvailability(DateTime start, DateTime end)
+        public async Task<IActionResult> CheckAvailability(DateTime start, DateTime end, int? excludeEventId) // <--- Thêm tham số này
         {
-            var conflicts = await _context.Events.Where(e => e.StartDate < end && e.EndDate > start).Select(e => new { Location = e.Location }).ToListAsync();
+            var query = _context.Events.AsNoTracking()
+                .Where(e => e.IsActive)
+                .Where(e => e.StartDate < end && e.EndDate > start); // Logic check giao nhau thời gian
+
+            // NẾU LÀ EDIT (có ID) -> TRỪ SỰ KIỆN ĐÓ RA
+            if (excludeEventId.HasValue)
+            {
+                query = query.Where(e => e.Id != excludeEventId.Value);
+            }
+
+            var conflicts = await query.Select(e => new { Location = e.Location }).ToListAsync();
             return Json(conflicts);
         }
     }
